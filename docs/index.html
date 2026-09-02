@@ -84,6 +84,8 @@ a.guide-card:active { transform: translateY(0); }
 .card-tools .card-emoji { background: var(--tools); }
 .card-net .card-emoji { background: #E4F0EE; }
 .card-net .card-title { color: #0F5C4F; }
+.card-de .card-emoji { background: #FFEDD5; }
+.card-de .card-title { color: #B45309; }
 .tag.enrichment { background: #E4F0EE; color: #0F5C4F; font-weight: 700; }
 
 .card-title { margin: 0; font-size: 19px; font-weight: 700; color: var(--accent); }
@@ -240,8 +242,8 @@ footer a:hover { text-decoration: underline; }
   <h1>📚 מדריכי DS23</h1>
   <p>אוסף מדריכים אינטראקטיביים למדעי הנתונים, למידת מכונה ובינה מלאכותית</p>
   <div class="stats-line">
-    <span>📖 457 ערכים</span>
-    <span>📐 6 תחומים + העשרה</span>
+    <span>📖 521 ערכים</span>
+    <span>📐 7 תחומים + העשרה</span>
     <span>🔍 חיפוש מובנה</span>
   </div>
 </header>
@@ -262,6 +264,7 @@ footer a:hover { text-decoration: underline; }
       <a href="deep%20learning%20guide%20DS23.html" data-base="deep%20learning%20guide%20DS23.html"><span class="ico">🧠</span><span>חפש ב-Deep Learning</span></a>
       <a href="ai%20models%20guide%20DS23.html" data-base="ai%20models%20guide%20DS23.html"><span class="ico">🤖</span><span>חפש ב-AI / LLMs</span></a>
       <a href="python%20tools%20guide%20DS23.html" data-base="python%20tools%20guide%20DS23.html"><span class="ico">🛠️</span><span>חפש בכלים מעשיים</span></a>
+      <a href="data%20engineering%20guide%20DS23.html" data-base="data%20engineering%20guide%20DS23.html"><span class="ico">🏗️</span><span>חפש בהנדסת נתונים</span></a>
     </div>
     <p class="search-hint">הקש Enter לחיפוש במדריך מתמטיקה, או לחץ על אחד הכפתורים לבחירת מדריך אחר</p>
   </div>
@@ -394,6 +397,29 @@ footer a:hover { text-decoration: underline; }
       </div>
     </a>
 
+    <a class="guide-card card-de" href="data%20engineering%20guide%20DS23.html">
+      <span class="card-arrow">←</span>
+      <div class="card-head">
+        <div class="card-emoji">🏗️</div>
+        <div>
+          <h2 class="card-title">מדריך הנדסת נתונים</h2>
+          <div class="card-en">Data Engineering · From Source to df.head()</div>
+        </div>
+      </div>
+      <p class="card-desc">
+        מהמקור ועד df.head(): השגת דאטה מכל מקום (קבצים, APIs, זרמים, חיישנים, וידאו וקול),
+        SQL אנליטי (JOINs בטוחים, CTE, חלונות), ארכיטקטורות אחסון (Star Schema, NoSQL, מחסן ואגם),
+        פורמטים (Parquet, JSONL), עיבוד בסקאלה (DuckDB, Spark, ענן), צנרות אמינות
+        (תורים, Idempotency, תזמון, ניטור), תשתית ועלות, והנגשה (דשבורדים, דוחות, RAG).
+      </p>
+      <div class="card-meta">
+        <span class="tag">מודול 4</span>
+        <span class="tag">64 ערכים</span>
+        <span class="tag">10 פרקים</span>
+        <span class="tag">APIs · SQL · Parquet · Spark · Pipelines</span>
+      </div>
+    </a>
+
     <a class="guide-card card-net" href="networking%20guide%20DS23.html">
       <span class="card-arrow">←</span>
       <div class="card-head">
@@ -477,6 +503,7 @@ footer a:hover { text-decoration: underline; }
     'deep%20learning%20guide%20DS23.html':['mlp','cnn','rnn','lstm','gru','backprop','adam','sgd','batchnorm','layernorm','dropout','early stopping','weight decay','kernel','padding','pooling','resnet','vgg','alexnet','googlenet','transformer','activation','relu','sigmoid','tanh','1x1'],
     'ai%20models%20guide%20DS23.html':  ['resnet','yolo','vit','clip','sam','efficientnet','transformer','bert','t5','word2vec','llama','mistral','qwen','deepseek','phi','gemma','gpt','gemini','grok','o-series','rlhf','q-learning','dqn','ppo','ddpg','a3c','gnn','opencv','cv2','tracking','sort','deepsort','bytetrack','kalman','optical flow','pose','openpose','mediapipe','gesture','face detection','viola','retinaface','re-id','homography','otsu','מעקב','ספירה','מהירות','אנומליה','מחוות','תנוחה'],
     'python%20tools%20guide%20DS23.html':['pandas','numpy','sql','sklearn','plotly','matplotlib','seaborn','pytorch','keras','hugging face','ai agents','storytelling','dataframe','groupby','merge','join','lifecycle','preprocessing','feature'],
+    'data%20engineering%20guide%20DS23.html':['etl','elt','parquet','spark','pyspark','duckdb','bigquery','warehouse','data lake','lakehouse','nosql','olap','oltp','star schema','fact','dimension','cte','window function','row_number','lag','fan-out','anti join','api','rest','oauth','webhook','websocket','mqtt','scraping','pagination','rate limit','ingest','pipeline','idempotency','retention','cron','scheduling','docker','secrets','jsonl','partitioning','fsspec','s3','embedding','rag','whisper','ocr','streaming','batch','הנדסת נתונים','צנרת','מחסן נתונים','אגם נתונים','תזמון','חיישן','פורמט','ענן'],
     'networking%20guide%20DS23.html':   ['tcp','udp','ip','ipv4','ipv6','dns','http','https','tls','ssh','ftp','smtp','pop3','imap','mac','arp','dhcp','nat','vpn','firewall','wifi','wireshark','scapy','ping','traceroute','ports','cdn','routing','osi','ethernet','sockets','רשת','רשתות','ניתוב','תובלה','אבטחה','הצפנה']
   };
   function pickGuide(q){
