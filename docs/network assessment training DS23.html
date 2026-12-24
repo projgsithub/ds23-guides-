@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="theme-color" content="#0D4D7A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Network Prep">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>אימון מעשי · רשתות ואבטחה · DS23</title>
+<style>
+:root {
+  --bg: #FAFAFA; --fg: #111827; --muted: #6B7280;
+  --accent: #0D4D7A; --accent-light: #DBEAFE; --green: #1B5E20;
+  --brief-bg: #F5F5F5; --ana1-bg: #FEF9C3; --ana2-bg: #DBEAFE;
+  --ml-bg: #DCFCE7; --ex-bg: #FED7AA;
+  --code-bg: #1E293B; --code-fg: #F1F5F9; --code-comment: #94A3B8;
+  --border: #E5E7EB;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100vh;
+  font-family: "Segoe UI", "Arial Hebrew", Arial, sans-serif;
+  background: var(--bg); color: var(--fg);
+  direction: rtl; line-height: 1.55;
+  overflow: hidden;
+}
+
+/* ==== Top bar ==== */
+header.topbar {
+  position: fixed; top: 0; right: 0; left: 0; height: 56px;
+  background: linear-gradient(to left, var(--accent), #1565C0);
+  color: white; display: flex; align-items: center; padding: 0 18px;
+  z-index: 10; box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+.topbar .menu-btn {
+  background: rgba(255,255,255,0.15); color: white; border: none;
+  font-size: 22px; padding: 6px 14px; border-radius: 6px; cursor: pointer;
+  transition: background .15s;
+}
+.topbar .menu-btn:hover { background: rgba(255,255,255,0.3); }
+.topbar .title { font-size: 17px; font-weight: 700; margin-right: 16px; flex: 1; }
+.topbar .counter { font-size: 14px; opacity: 0.9; direction: ltr; }
+
+/* ==== Drawer TOC ==== */
+.drawer-backdrop {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4); z-index: 20; display: none;
+}
+.drawer-backdrop.open { display: block; }
+aside.drawer {
+  position: fixed; top: 0; right: -380px; width: 360px; height: 100vh;
+  background: white; box-shadow: -2px 0 10px rgba(0,0,0,0.15);
+  z-index: 30; transition: right .25s ease;
+  display: flex; flex-direction: column;
+}
+aside.drawer.open { right: 0; }
+aside.drawer .drawer-head {
+  padding: 14px 18px; background: var(--accent); color: white;
+  display: flex; align-items: center; justify-content: space-between;
+}
+aside.drawer .drawer-head h2 { font-size: 16px; margin: 0; }
+aside.drawer .drawer-head .close-btn {
+  background: none; color: white; border: none; font-size: 22px; cursor: pointer; padding: 4px 10px;
+}
+aside.drawer .drawer-body { flex: 1; overflow-y: auto; padding: 12px 16px; }
+aside.drawer details { margin-bottom: 6px; }
+aside.drawer summary {
+  cursor: pointer; padding: 6px 4px; font-weight: 600; color: var(--accent);
+  font-size: 14px; border-radius: 4px;
+}
+aside.drawer summary:hover { background: var(--brief-bg); }
+aside.drawer ul { list-style: none; padding: 0; margin: 0; }
+aside.drawer ul ul { padding-inline-start: 14px; margin-top: 4px; }
+aside.drawer ul ul li { margin: 3px 0; }
+aside.drawer a {
+  display: block; padding: 5px 8px; font-size: 13px; color: var(--fg);
+  text-decoration: none; border-radius: 4px;
+}
+aside.drawer a:hover { background: var(--ana2-bg); color: var(--accent); }
+aside.drawer a.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+
+/* ==== Slides area ==== */
+.slides-area {
+  position: fixed; top: 56px; bottom: 76px; right: 0; left: 0;
+  overflow-y: auto; padding: 28px 40px; background: var(--bg);
+}
+@media (max-width: 720px) {
+  .slides-area { padding: 18px 14px; }
+}
+.slide { display: none; max-width: 1000px; margin: 0 auto; }
+.slide.active { display: block; animation: fadeIn .2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.slide .layer-context {
+  font-size: 13px; color: var(--muted); margin-bottom: 6px; text-align: center;
+}
+.slide .layer-context .layer-name { color: var(--accent); font-weight: 600; }
+
+.entry-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.entry-head h2 { font-size: 28px; color: var(--accent); margin: 0; }
+.entry-head .en-name { font-size: 18px; color: var(--muted); font-style: italic; }
+
+.formula-group { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.formula {
+  padding: 12px 18px; background: white; border-inline-start: 4px solid var(--accent);
+  font-family: "Cambria Math", "Segoe UI", serif; font-weight: 700; color: var(--accent);
+  font-size: 19px; margin: 0; direction: ltr; text-align: start; unicode-bidi: isolate;
+}
+
+.box { padding: 14px 18px; border-radius: 8px; margin: 14px 0; }
+.box .box-title { font-weight: 700; color: var(--accent); margin-bottom: 8px; font-size: 15px; }
+.box.brief { background: var(--brief-bg); }
+.box.ana1 { background: var(--ana1-bg); }
+.box.ana2 { background: var(--ana2-bg); }
+.box.ml { background: var(--ml-bg); }
+.box.ex { background: var(--ex-bg); }
+.box.viz { background: #F8FAFC; border: 1px solid var(--border); text-align: center; padding: 14px; }
+.box.viz .viz-svg { display: block; margin: 8px auto 0; }
+.box.viz svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.box.viz svg text {
+  font-family: "Segoe UI", "Arial Hebrew", Arial, sans-serif;
+  font-weight: 600;
+  paint-order: stroke fill;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.box.viz svg text[fill="white"],
+.box.viz svg g[fill="white"] text { stroke: none; }
+.domain-chip {
+  display: inline-block; padding: 2px 8px; border-radius: 10px;
+  background: var(--accent-light); color: var(--accent); font-size: 12px; font-weight: 600;
+  margin-bottom: 8px;
+}
+.analogy-title { font-weight: 700; color: var(--green); margin: 4px 0 8px; font-size: 16px; }
+.mapping { margin: 8px 0; }
+.mapping ul { margin: 4px 0; padding-inline-start: 18px; }
+.mapping li { margin: 4px 0; font-size: 15px; }
+.mapping-title { font-weight: 700; color: var(--accent); margin-top: 8px; font-size: 14px; }
+
+pre.code {
+  background: var(--code-bg); color: var(--code-fg);
+  padding: 14px 18px; border-radius: 6px; overflow-x: auto;
+  direction: ltr; text-align: start;
+  font-family: Consolas, "Cascadia Code", monospace; font-size: 13.5px;
+  line-height: 1.5; margin: 8px 0; white-space: pre;
+}
+pre.code .cmt { color: var(--code-comment); }
+
+.exercise-q { font-weight: 700; margin-bottom: 6px; }
+.exercise-s { color: #4B5563; white-space: pre-line; }
+.exercise-expand { margin-top: 8px; }
+.exercise-expand > summary {
+  cursor: pointer; padding: 4px 10px; background: var(--accent-light); color: var(--accent);
+  border-radius: 6px; font-size: 12px; font-weight: 700;
+  display: inline-block; list-style: none;
+}
+.exercise-expand > summary::-webkit-details-marker { display: none; }
+.exercise-expand[open] > summary { background: var(--accent); color: white; }
+.exercise-expand .full {
+  margin-top: 8px; padding: 10px 14px; background: white;
+  border-inline-start: 3px solid var(--accent); white-space: pre-line; font-size: 14px;
+}
+
+/* ==== Bottom nav ==== */
+footer.bottomnav {
+  position: fixed; bottom: 0; right: 0; left: 0; height: 76px;
+  background: white; border-top: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 18px;
+  box-shadow: 0 -2px 6px rgba(0,0,0,0.04); z-index: 10;
+  gap: 14px;
+}
+.nav-arrow {
+  background: var(--accent); color: white; border: none;
+  padding: 9px 18px; border-radius: 6px; cursor: pointer;
+  font-size: 14px; font-weight: 600;
+  transition: background .15s, opacity .15s;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.nav-arrow:hover { background: #0a3a5e; }
+.nav-arrow:disabled { background: var(--border); color: var(--muted); cursor: default; }
+.nav-arrow svg { width: 14px; height: 14px; }
+.dots {
+  flex: 1; display: flex; gap: 8px; justify-content: center; align-items: center;
+  flex-wrap: wrap; max-height: 60px; overflow-y: auto;
+}
+.dot {
+  background: var(--border); color: var(--muted); border: none;
+  width: auto; min-width: 28px; height: 26px;
+  padding: 0 8px;
+  border-radius: 13px; cursor: pointer;
+  font-size: 11px; font-weight: 600;
+  transition: all .15s;
+}
+.dot:hover { background: var(--ana2-bg); color: var(--accent); }
+.dot.current { background: var(--accent); color: white; }
+.dot.passed { background: var(--accent-light); color: var(--accent); }
+
+/* AI guide entries */
+.meta-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.meta-table tr td { padding: 7px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.meta-table tr td.k { background: #EFF6FF; color: var(--muted); font-weight: 600; width: 32%; }
+
+@media (max-width: 720px) {
+  .topbar .title { font-size: 14px; }
+  .topbar .counter { font-size: 12px; }
+  aside.drawer { width: 90%; right: -90%; }
+  aside.drawer.open { right: 0; }
+  .nav-arrow { padding: 8px 12px; font-size: 13px; }
+  .entry-head h2 { font-size: 22px; }
+}
+
+/* === Drawer rewrite: persistent side-panel toggled by hamburger === */
+aside.drawer {
+  position: fixed; top: 56px; right: -380px;
+  width: 360px; height: calc(100vh - 56px);
+  background: white; border-inline-start: 1px solid var(--border);
+  box-shadow: -2px 0 8px rgba(0,0,0,0.06);
+  z-index: 8; transition: right .25s ease;
+  display: flex; flex-direction: column;
+}
+aside.drawer.open { right: 0; }
+aside.drawer .drawer-head {
+  padding: 14px 18px; background: var(--accent); color: white;
+  display: flex; align-items: center; justify-content: flex-start;
+}
+aside.drawer .drawer-head h2 { font-size: 16px; margin: 0; }
+aside.drawer .drawer-head .close-btn { display: none !important; }
+aside.drawer .drawer-body { flex: 1; overflow-y: auto; padding: 12px 16px; }
+aside.drawer details { margin-bottom: 6px; }
+aside.drawer summary { cursor: pointer; padding: 6px 4px; font-weight: 600; color: var(--accent); font-size: 14px; border-radius: 4px; }
+aside.drawer summary:hover { background: var(--brief-bg); }
+aside.drawer ul { list-style: none; padding: 0; margin: 0; }
+aside.drawer ul ul { padding-inline-start: 14px; margin-top: 4px; }
+aside.drawer ul ul li { margin: 3px 0; }
+aside.drawer a { display: block; padding: 5px 8px; font-size: 13px; color: var(--fg); text-decoration: none; border-radius: 4px; }
+aside.drawer a:hover { background: var(--ana2-bg); color: var(--accent); }
+aside.drawer a.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+
+/* Hide backdrop completely */
+.drawer-backdrop { display: none !important; }
+
+/* Main shifts when drawer is open */
+.slides-area { transition: margin-inline-end .25s ease; }
+body.drawer-open .slides-area { margin-inline-end: 360px; }
+
+/* Toggle button highlight when drawer open */
+.topbar .menu-btn.active { background: rgba(255,255,255,0.4); }
+
+@media (max-width: 900px) {
+  aside.drawer { width: 92%; right: -100%; }
+  aside.drawer.open { right: 0; }
+  body.drawer-open .slides-area { margin-inline-end: 0; }
+}
+
+
+/* === Search bar in topbar === */
+.topbar { gap: 12px; }
+.topbar .title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search-wrap {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.18); border-radius: 6px;
+  padding: 4px 8px; transition: background .15s;
+}
+.search-wrap:focus-within { background: rgba(255,255,255,0.32); }
+.search-wrap input {
+  background: transparent; border: none; outline: none; color: white;
+  width: 180px; font-size: 14px; font-family: inherit;
+}
+.search-wrap input::placeholder { color: rgba(255,255,255,0.7); }
+.search-wrap .sc-count {
+  font-size: 12px; color: rgba(255,255,255,0.85);
+  min-width: 38px; text-align: center; white-space: nowrap;
+}
+.search-wrap button {
+  background: transparent; color: white; border: none;
+  font-size: 14px; cursor: pointer; padding: 2px 6px; border-radius: 3px;
+}
+.search-wrap button:hover { background: rgba(255,255,255,0.18); }
+.search-wrap button:disabled { opacity: 0.35; cursor: default; }
+.search-wrap .sc-clear { font-size: 16px; line-height: 1; }
+mark.search-hit { background: #fde047; color: #111827; padding: 0 1px; border-radius: 2px; }
+mark.search-hit.current { background: #f97316; color: white; }
+@media (max-width: 720px) {
+  .topbar .title { display: none; }
+  .search-wrap input { width: 110px; }
+}
+
+/* MOBILE_PACK_v1 */
+
+/* ============================================================
+   Mobile optimizations — Phone (≤640px), small phone (≤360px),
+   landscape phone (height ≤500px)
+   Added: comprehensive responsive treatment for one-hand use.
+   ============================================================ */
+@media (max-width: 640px) {
+  /* --- Topbar: compact, no title, search takes remaining space --- */
+  .topbar { padding: 0 8px; gap: 6px; height: 52px; }
+  .topbar .menu-btn { padding: 4px 10px; font-size: 20px; min-width: 38px; min-height: 36px; }
+  .topbar .title { display: none; }
+  .topbar .counter { font-size: 11px; padding-inline-start: 4px; white-space: nowrap; }
+
+  /* Search wrap: clean layout, no transform hacks.
+     16px font on input prevents iOS auto-zoom on focus. */
+  .search-wrap { padding: 3px 8px; gap: 5px; flex: 1; min-width: 0; align-items: center; }
+  .search-wrap > span[aria-hidden] { font-size: 14px; flex-shrink: 0; }
+  .search-wrap input {
+    flex: 1; min-width: 0; width: 100%;
+    font-size: 16px;
+    padding: 4px 2px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+  }
+  .search-wrap input::placeholder { color: rgba(255,255,255,0.65); font-size: 13px; }
+  .search-wrap button { padding: 4px 6px; font-size: 13px; min-width: 28px; min-height: 30px; flex-shrink: 0; }
+  .sc-count { font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+
+  /* --- Drawer: fullscreen overlay on phones --- */
+  aside.drawer {
+    width: 100%; right: -100%;
+    top: 52px; height: calc(100vh - 52px);
+    box-shadow: none; border-inline-start: none;
+  }
+  body.drawer-open .slides-area { margin-inline-end: 0; }
+  .drawer-head { padding: 10px 14px; }
+  .drawer-head h2 { font-size: 15px; }
+  .drawer-body { padding: 6px 8px; font-size: 14px; }
+  aside.drawer a { padding: 8px 10px; min-height: 38px; font-size: 14px; }
+  aside.drawer details > summary { padding: 8px 6px; font-size: 14px; min-height: 38px; }
+
+  /* --- Slides area: tighter padding, more vertical breathing room --- */
+  .slides-area {
+    padding: 64px 12px 90px;
+    height: 100vh;
+  }
+  .slide { padding: 0; }
+
+  /* --- Entry head: smaller heading --- */
+  .entry-head { gap: 8px; margin-bottom: 8px; }
+  .entry-head h2 { font-size: 20px; line-height: 1.2; }
+  .entry-head .en-name { font-size: 14px; }
+  .slide .layer-context { font-size: 11px; margin-bottom: 4px; line-height: 1.3; }
+
+  /* --- Boxes: tighter padding, smaller titles --- */
+  .box { padding: 10px 12px; margin: 8px 0; border-radius: 8px; }
+  .box-title { font-size: 13px; margin-bottom: 6px; }
+  .mapping { padding: 8px 10px; margin-top: 8px; }
+  .mapping-title { font-size: 12px; }
+  .analogy-title { font-size: 14px; }
+
+  /* --- Code: smaller font, horizontal scroll for long lines --- */
+  pre.code, .code {
+    font-size: 11px; padding: 8px 10px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+  .cmt { font-size: 11px; }
+
+  /* --- Formulas: scroll horizontally if too wide --- */
+  .formula { font-size: 14px; padding: 8px 10px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .formula-group { gap: 6px; margin: 10px 0; }
+
+  /* --- Exercise expand: bigger summary tap target --- */
+  .exercise-expand summary { padding: 10px 12px; font-size: 13px; min-height: 40px; }
+  .exercise-q, .exercise-s { font-size: 13px; }
+
+  /* --- SVG viz boxes --- */
+  .box.viz .viz-svg { max-width: 100%; height: auto; }
+  .box.viz svg { max-width: 100%; height: auto; }
+
+  /* --- Tables --- */
+  .meta-table { font-size: 12px; }
+  .meta-table tr td { padding: 6px 8px; }
+  .meta-table tr td.k { width: 38%; font-size: 11px; }
+
+  /* --- Bottom navigation: bigger tap targets, slightly shorter footer --- */
+  footer.bottomnav { height: 60px; padding: 0 8px; gap: 6px; }
+  .nav-arrow {
+    padding: 10px 14px; font-size: 13px;
+    min-height: 40px; min-width: 64px;
+  }
+
+  /* --- Dots: horizontal scrollable strip instead of wrapping --- */
+  .dots {
+    flex-wrap: nowrap; gap: 5px;
+    justify-content: flex-start;
+    overflow-x: auto; overflow-y: hidden;
+    max-height: none; padding: 4px 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .dots::-webkit-scrollbar { display: none; }
+  .dot {
+    min-width: 34px; height: 34px; padding: 0 10px;
+    flex-shrink: 0; scroll-snap-align: center;
+    font-size: 12px; line-height: 34px;
+  }
+}
+
+/* ============================================================
+   Extra-small phones (≤360px) — iPhone SE 1st gen, small Android
+   ============================================================ */
+@media (max-width: 360px) {
+  .topbar { padding: 0 5px; gap: 4px; }
+  .topbar .menu-btn { padding: 4px 8px; font-size: 18px; min-width: 34px; }
+  .topbar .counter { font-size: 10px; }
+  .search-wrap { padding: 2px 4px; gap: 2px; }
+  .search-wrap button { padding: 2px 4px; min-width: 24px; }
+  .sc-count { font-size: 10px; }
+  .entry-head h2 { font-size: 18px; }
+  .entry-head .en-name { font-size: 13px; }
+  .box { padding: 8px 10px; }
+  .box-title { font-size: 12px; }
+  .nav-arrow { padding: 8px 10px; font-size: 12px; min-width: 56px; }
+  .dot { min-width: 30px; height: 30px; padding: 0 8px; font-size: 11px; line-height: 30px; }
+}
+
+/* ============================================================
+   Landscape phone (low height) — keep topbar/footer slimmer
+   ============================================================ */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 900px) {
+  .topbar { height: 44px; }
+  aside.drawer { top: 44px; height: calc(100vh - 44px); }
+  .slides-area { padding-top: 52px; padding-bottom: 70px; }
+  footer.bottomnav { height: 50px; }
+  .nav-arrow { padding: 6px 12px; font-size: 12px; min-height: 36px; }
+  .dot { height: 30px; line-height: 30px; }
+}
+
+/* ============================================================
+   Touch-friendly tweaks (any pointer:coarse device)
+   ============================================================ */
+@media (pointer: coarse) {
+  /* Allow text selection still, but make tap on buttons feel snappy */
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .dot:active { transform: scale(0.92); }
+  .nav-arrow:active { transform: scale(0.97); }
+}
+
+/* NO_JS_FALLBACK_v3 */
+
+/* ============================================================
+   NO-JS FALLBACK (v3)
+   When JS doesn't run (iOS Quick Look, AirDrop preview, email
+   preview, restricted viewers): show all slides stacked as a
+   long scrollable document. When JS runs, .js-enabled is
+   added to <html> and the original slideshow behavior wins.
+   ============================================================ */
+
+/* Default state = no-JS: flow normally, all slides visible */
+html, body {
+  overflow: auto !important;
+  height: auto !important;
+  min-height: 100vh;
+}
+.slides-area {
+  position: static !important;
+  inset: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  padding: 20px 18px !important;
+}
+.slide {
+  display: block !important;
+  padding-bottom: 32px;
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 32px;
+}
+.slide:last-of-type { border-bottom: none; }
+
+/* Hide inert UI shell when no JS — topbar (counter/search/drawerBtn are
+   inside it, so all children are hidden too) and footer (prev/next/dots).
+   Leave drawer + backdrop alone; their default `display:none` / off-screen
+   positioning already keeps them invisible without JS. */
+header.topbar,
+footer.bottomnav { display: none !important; }
+
+/* When JS runs, .js-enabled on <html> restores slideshow */
+html.js-enabled, html.js-enabled body {
+  overflow: hidden !important;
+  height: 100vh !important;
+}
+html.js-enabled .slides-area {
+  position: fixed !important;
+  inset: 56px 0 76px !important;
+  height: auto !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 28px 40px !important;
+}
+html.js-enabled .slide {
+  display: none !important;
+  padding-bottom: 0;
+  border-bottom: none;
+  margin-bottom: 0;
+}
+html.js-enabled .slide.active {
+  display: block !important;
+  animation: fadeIn .2s ease;
+  animation-fill-mode: both;
+  opacity: 1;
+}
+html.js-enabled header.topbar { display: flex !important; }
+html.js-enabled footer.bottomnav { display: flex !important; }
+
+/* Mobile no-JS: tighter padding on phone viewports */
+@media (max-width: 640px) {
+  .slides-area { padding: 14px 12px !important; }
+  .slide { padding-bottom: 24px; margin-bottom: 24px; }
+  html.js-enabled .slides-area { inset: 52px 0 60px !important; padding: 64px 12px 90px !important; }
+}
+
+
+/* V2 FEATURES: Home button + Chapter dot long-press popup */
+.topbar .home-btn {
+  background: rgba(255,255,255,0.18);
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  line-height: 1;
+  flex-shrink: 0;
+  min-width: 38px;
+  min-height: 36px;
+  transition: background 0.15s ease;
+}
+.topbar .home-btn:hover, .topbar .home-btn:focus-visible {
+  background: rgba(255,255,255,0.32);
+  outline: none;
+}
+.topbar .home-btn:active { background: rgba(255,255,255,0.4); transform: scale(0.96); }
+.topbar .home-btn svg { display: block; }
+
+@media (max-width: 360px) {
+  .topbar .home-btn { padding: 4px 8px; min-width: 34px; }
+  .topbar .home-btn svg { width: 16px; height: 16px; }
+}
+
+.chapter-popup {
+  position: fixed;
+  z-index: 1000;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.06);
+  max-width: min(320px, calc(100vw - 24px));
+  max-height: 60vh;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  animation: popupIn 0.16s ease;
+  direction: rtl;
+}
+@keyframes popupIn {
+  from { opacity: 0; transform: scale(0.92) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.chapter-popup-header {
+  background: var(--accent);
+  color: white;
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+  border-radius: 12px 12px 0 0;
+}
+.chapter-popup-header .count {
+  opacity: 0.75;
+  font-weight: 400;
+  font-size: 12px;
+  margin-inline-start: 4px;
+}
+.chapter-popup-list {
+  overflow-y: auto;
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 0 0 12px 12px;
+}
+.chapter-popup-entry {
+  display: block;
+  width: 100%;
+  text-align: right;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #F3F4F6;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--fg);
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1.4;
+}
+.chapter-popup-entry:last-child { border-bottom: none; }
+.chapter-popup-entry:active,
+.chapter-popup-entry:hover { background: var(--accent-light); }
+.chapter-popup-entry.current { background: var(--accent-light); font-weight: 600; }
+.chapter-popup-arrow {
+  position: absolute;
+  width: 0; height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+}
+.chapter-popup-arrow.below {
+  bottom: -9px;
+  border-top: 9px solid white;
+  filter: drop-shadow(0 2px 1px rgba(0,0,0,0.08));
+}
+.chapter-popup-arrow.above {
+  top: -9px;
+  border-bottom: 9px solid var(--accent);
+}
+.dot { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+
+
+/* PHASE1_ENHANCEMENTS_v1 */
+
+/* --- Theme toggle button in topbar --- */
+.topbar .theme-btn {
+  background: rgba(255,255,255,0.15); color: white; border: none;
+  font-size: 18px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  margin-left: 8px;
+  transition: background .15s;
+}
+.topbar .theme-btn:hover { background: rgba(255,255,255,0.3); }
+
+/* --- Resume toast --- */
+.resume-toast {
+  position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: white;
+  padding: 10px 14px; border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  display: none; align-items: center; gap: 10px;
+  z-index: 20; font-size: 14px;
+  max-width: 92vw;
+  direction: rtl;
+}
+.resume-toast.show { display: flex; }
+.resume-toast .resume-label { white-space: nowrap; }
+.resume-toast button {
+  border: none; padding: 6px 12px; border-radius: 6px;
+  cursor: pointer; font-size: 13px; font-weight: 600;
+  white-space: nowrap;
+}
+.resume-toast .resume-yes { background: white; color: var(--accent); }
+.resume-toast .resume-no  { background: rgba(255,255,255,0.15); color: white; }
+@media (max-width: 640px) {
+  .resume-toast { font-size: 12px; padding: 8px 10px; }
+}
+
+/* --- Progress markers in drawer --- */
+.drawer a[data-idx].visited::before {
+  content: "✓";
+  color: #16a34a;
+  font-weight: bold;
+  margin-inline-end: 6px;
+  font-size: 12px;
+}
+.drawer details summary .cat-progress {
+  float: left;
+  font-size: 11px;
+  color: var(--muted, #6B7280);
+  background: rgba(0,0,0,0.06);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: normal;
+  margin-inline-start: 8px;
+}
+.drawer details summary .cat-progress.done {
+  color: #166534;
+  background: #dcfce7;
+}
+
+/* --- Dark mode overrides --- */
+[data-theme="dark"] {
+  --bg: #0F172A;
+  --fg: #F1F5F9;
+  --muted: #94A3B8;
+  --border: #334155;
+  --brief-bg: #1E293B;
+  --ana1-bg: #422006;
+  --ana2-bg: #1E3A8A;
+  --ml-bg: #14532D;
+  --ex-bg: #7C2D12;
+}
+[data-theme="dark"] body {
+  background: var(--bg); color: var(--fg);
+}
+[data-theme="dark"] .slides-area,
+[data-theme="dark"] main.slides-area {
+  background: var(--bg);
+}
+[data-theme="dark"] .drawer {
+  background: #0F172A; color: var(--fg);
+  border-inline-start-color: var(--border);
+}
+[data-theme="dark"] .drawer-head { background: #0F172A; border-bottom-color: var(--border); }
+[data-theme="dark"] .drawer summary,
+[data-theme="dark"] .drawer a {
+  color: var(--fg);
+}
+[data-theme="dark"] .drawer a[data-idx]:hover { background: rgba(255,255,255,0.05); }
+[data-theme="dark"] .drawer details summary .cat-progress {
+  background: rgba(255,255,255,0.06); color: var(--muted);
+}
+[data-theme="dark"] .drawer details summary .cat-progress.done {
+  color: #86efac; background: #14532D;
+}
+[data-theme="dark"] .box.brief { background: var(--brief-bg); color: var(--fg); }
+[data-theme="dark"] .box.ana1 { background: var(--ana1-bg); color: #FEF3C7; }
+[data-theme="dark"] .box.ana2 { background: var(--ana2-bg); color: #DBEAFE; }
+[data-theme="dark"] .box.ml   { background: var(--ml-bg);   color: #DCFCE7; }
+[data-theme="dark"] .box.ex   { background: var(--ex-bg);   color: #FED7AA; }
+[data-theme="dark"] .box.viz  { background: var(--brief-bg); color: var(--fg); }
+[data-theme="dark"] .box { color: var(--fg); }
+[data-theme="dark"] .box-title { color: var(--fg) !important; }
+[data-theme="dark"] .box .box-title { color: var(--fg) !important; }
+[data-theme="dark"] table {
+  background: #1E293B; color: var(--fg);
+}
+[data-theme="dark"] table th {
+  background: #334155 !important; color: var(--fg);
+}
+[data-theme="dark"] table td { border-color: var(--border) !important; }
+[data-theme="dark"] .formula { color: var(--fg); background: rgba(255,255,255,0.05); }
+[data-theme="dark"] .en-name { color: #94A3B8; }
+[data-theme="dark"] .entry-head h2 { color: var(--fg); }
+[data-theme="dark"] .layer-context { color: var(--muted); }
+[data-theme="dark"] .layer-name { color: #93C5FD; }
+[data-theme="dark"] footer.bottomnav { background: #0F172A; border-top-color: var(--border); }
+[data-theme="dark"] .dots .dot { background: rgba(255,255,255,0.15); }
+[data-theme="dark"] .dots .dot.current { background: var(--accent-light, #DBEAFE); }
+[data-theme="dark"] .nav-arrow {
+  background: rgba(255,255,255,0.06); color: var(--fg); border-color: var(--border);
+}
+[data-theme="dark"] .nav-arrow[disabled] { opacity: 0.4; }
+[data-theme="dark"] a { color: #93C5FD; }
+[data-theme="dark"] a.hub-btn {
+  background: #1E293B !important; color: var(--fg) !important;
+  border-color: var(--border) !important;
+}
+[data-theme="dark"] .drawer-body ul li details { border-color: var(--border); }
+[data-theme="dark"] mark.search-hit {
+  background: #f59e0b !important; color: #0F172A !important;
+}
+
+
+/* PHASE2_ENHANCEMENTS_v1 */
+
+/* Smart search results panel */
+.search-panel {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 520px);
+  max-height: min(70vh, 560px);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+  overflow-y: auto;
+  z-index: 25;
+  display: none;
+  direction: rtl;
+  font-family: inherit;
+}
+.search-panel.show { display: block; }
+
+.search-panel-header {
+  position: sticky; top: 0;
+  padding: 10px 14px;
+  background: var(--brief-bg, #F5F5F5);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted, #6B7280);
+  font-weight: 600;
+  z-index: 1;
+}
+
+.search-panel-section-title {
+  padding: 8px 14px 4px;
+  font-size: 10px;
+  color: var(--muted, #6B7280);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.search-result {
+  padding: 10px 14px;
+  border-bottom: 1px solid #F1F5F9;
+  cursor: pointer;
+  transition: background .1s;
+}
+.search-result:last-child { border-bottom: none; }
+.search-result:hover,
+.search-result.focused {
+  background: var(--accent-light, #DBEAFE);
+}
+
+.search-result-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg, #111827);
+  margin-bottom: 2px;
+}
+.search-result-title.primary { color: var(--accent, #0D4D7A); }
+.search-result-en {
+  font-size: 11px;
+  color: var(--muted, #6B7280);
+  font-style: italic;
+  direction: ltr;
+  text-align: left;
+  margin-bottom: 2px;
+}
+.search-result-category {
+  font-size: 10px;
+  color: var(--muted, #6B7280);
+  margin-bottom: 4px;
+}
+.search-result-snippet {
+  font-size: 12px;
+  color: var(--fg, #111827);
+  opacity: 0.75;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+.search-result-snippet mark {
+  background: #FEF3C7;
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+.search-result-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+}
+.search-result-badge.primary {
+  background: #DCFCE7; color: #166534;
+}
+.search-result-badge.secondary {
+  background: #F1F5F9; color: #64748B;
+}
+
+.search-panel-empty {
+  padding: 24px 14px;
+  text-align: center;
+  color: var(--muted, #6B7280);
+  font-size: 13px;
+}
+
+.search-panel-more {
+  padding: 8px 14px;
+  text-align: center;
+  color: var(--muted, #6B7280);
+  font-size: 11px;
+  background: #FAFAFA;
+}
+
+@media (max-width: 640px) {
+  .search-panel { top: 56px; }
+  .search-result-title { font-size: 13px; }
+  .search-result-snippet { font-size: 11px; }
+}
+
+[data-theme="dark"] .search-panel {
+  background: #0F172A;
+  border-color: var(--border);
+}
+[data-theme="dark"] .search-panel-header {
+  background: #1E293B;
+  color: var(--muted);
+}
+[data-theme="dark"] .search-result {
+  border-bottom-color: #1E293B;
+}
+[data-theme="dark"] .search-result:hover,
+[data-theme="dark"] .search-result.focused {
+  background: rgba(255,255,255,0.06);
+}
+[data-theme="dark"] .search-result-title { color: var(--fg); }
+[data-theme="dark"] .search-result-title.primary { color: #93C5FD; }
+[data-theme="dark"] .search-result-snippet { color: var(--fg); }
+[data-theme="dark"] .search-result-snippet mark {
+  background: #F59E0B; color: #0F172A;
+}
+[data-theme="dark"] .search-result-badge.primary { background: #14532D; color: #86EFAC; }
+[data-theme="dark"] .search-result-badge.secondary { background: #1E293B; color: #94A3B8; }
+[data-theme="dark"] .search-panel-more { background: #1E293B; }
+
+/* Dark-mode: chapter-dot long-press popup */
+[data-theme="dark"] .chapter-popup {
+  background: #0F172A;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06);
+}
+[data-theme="dark"] .chapter-popup-entry {
+  color: var(--fg);
+  border-bottom-color: rgba(255,255,255,0.06);
+}
+[data-theme="dark"] .chapter-popup-entry:active,
+[data-theme="dark"] .chapter-popup-entry:hover,
+[data-theme="dark"] .chapter-popup-entry.current {
+  background: rgba(147, 197, 253, 0.14);
+  color: #F1F5F9;
+}
+[data-theme="dark"] .chapter-popup-arrow.below {
+  border-top-color: #0F172A;
+  filter: drop-shadow(0 2px 1px rgba(0,0,0,0.35));
+}
+
+
+</style>
+</head>
+
+<style>
+.code-block { background: var(--code-bg); color: var(--code-fg); border-radius: 8px;
+  padding: 12px 14px; overflow-x: auto; margin: 10px 0; font-size: 13px;
+  font-family: Consolas, Menlo, "DejaVu Sans Mono", monospace; direction: ltr; text-align: left; }
+.code-block code { font-family: inherit; white-space: pre; }
+.box table { border-collapse: collapse; font-size: 13px; width: 100%; direction: rtl; }
+.box table th, .box table td { padding: 6px 10px; border: 1px solid var(--border); text-align: right; }
+.box table th { background: var(--brief-bg); font-weight: 700; color: var(--accent); }
+.box details summary { user-select: none; }
+.box details[open] summary { margin-bottom: 4px; }
+</style>
+<body>
+<header class="topbar">
+<button aria-label="פתח תוכן עניינים" class="menu-btn" id="drawerBtn">☰</button>
+  <a id="homeBtn" class="menu-btn home-btn" href="./index.html" aria-label="חזרה לתפריט המדריכים" title="חזרה לתפריט המדריכים">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12L12 3l9 9"/><path d="M5 10v10h14V10"/></svg>
+</a>
+<div class="title">אימון מעשי · רשתות ואבטחה</div>
+<div class="search-wrap" role="search">
+<span aria-hidden="true">🔍</span>
+<input autocomplete="off" id="searchInput" placeholder="חפש..." spellcheck="false" type="search"/>
+<span class="sc-count" id="searchCount"></span>
+<button disabled="" id="searchPrev" title="התאמה קודמת">▲</button>
+<button disabled="" id="searchNext" title="התאמה הבאה">▼</button>
+<button class="sc-clear" disabled="" id="searchClear" title="נקה">×</button>
+</div>
+<div class="counter" id="counter">1 / 1</div><button aria-label="החלף מצב כהה/בהיר" class="theme-btn" id="themeBtn" title="מצב כהה" type="button">☾</button>
+</header>
+<aside class="drawer" id="drawer">
+<div class="drawer-head">
+<h2>📚 תוכן עניינים</h2>
+</div>
+<div class="drawer-body"><ul><li><details open=""><summary>מתודולוגיה: חקירה מודיעינית של רשת</summary><ul><li><a data-idx="0" href="#s0">למה שיטת חקירה חשובה יותר ממונחים <span style="color:#9CA3AF;font-size:11px">Why method beats vocabulary</span></a></li><li><a data-idx="1" href="#s1">שיטת 8 הצעדים <span style="color:#9CA3AF;font-size:11px">The 8-step method</span></a></li><li><a data-idx="2" href="#s2">7 הצעדים לרשת לא מוכרת <span style="color:#9CA3AF;font-size:11px">7 steps to profile an unknown network</span></a></li><li><a data-idx="3" href="#s3">הבחנה בין עובדה, השערה ומסקנה <span style="color:#9CA3AF;font-size:11px">Fact vs Hypothesis vs Conclusion</span></a></li></ul></details></li><li><details open=""><summary>יסודות רשתות - מבחן אמריקאי מהיר</summary><ul><li><a data-idx="4" href="#s4">שאלות יסוד - סבב ראשון <span style="color:#9CA3AF;font-size:11px">Foundation drill 1</span></a></li><li><a data-idx="5" href="#s5">VLANs ו-Trunking <span style="color:#9CA3AF;font-size:11px">VLANs and Trunking</span></a></li></ul></details></li><li><details open=""><summary>מיפוי טופולוגיה וארכיטקטורה</summary><ul><li><a data-idx="6" href="#s6">זיהוי טופולוגיה מ-nmap scan <span style="color:#9CA3AF;font-size:11px">Topology from nmap</span></a></li><li><a data-idx="7" href="#s7">זיהוי מבנה הארגון מ-DNS zone <span style="color:#9CA3AF;font-size:11px">Org structure from DNS zone</span></a></li></ul></details></li><li><details open=""><summary>תרגיל מרכזי - מיפוי ארגון שלם (4-5 שעות)</summary><ul><li><a data-idx="8" href="#s8">לפני שתתחיל - עקרונות לפתרון התרגיל המרכזי <span style="color:#9CA3AF;font-size:11px">Principles before you start</span></a></li><li><a data-idx="9" href="#s9">התרגיל: Acme Industries - 320 עובדים, 10 מקורות מידע <span style="color:#9CA3AF;font-size:11px">The exercise: Acme Industries</span></a></li><li><a data-idx="10" href="#s10">פתרון מלא לתרגיל המרכזי <span style="color:#9CA3AF;font-size:11px">Full solution to the central exercise</span></a></li></ul></details></li><li><details open=""><summary>ניתוח תעבורה עם Wireshark</summary><ul><li><a data-idx="11" href="#s11">זיהוי SYN scan מפלט tshark <span style="color:#9CA3AF;font-size:11px">SYN scan from tshark output</span></a></li><li><a data-idx="12" href="#s12">זיהוי ARP spoof מנתונים <span style="color:#9CA3AF;font-size:11px">Spotting ARP spoofing</span></a></li><li><a data-idx="13" href="#s13">זיהוי DNS amplification <span style="color:#9CA3AF;font-size:11px">DNS amplification</span></a></li></ul></details></li><li><details open=""><summary>זיהוי רכיבים ברשת</summary><ul><li><a data-idx="14" href="#s14">זיהוי מערכת הפעלה מ-TTL <span style="color:#9CA3AF;font-size:11px">OS fingerprinting from TTL</span></a></li><li><a data-idx="15" href="#s15">זיהוי מדפסת/IoT מ-PCAP <span style="color:#9CA3AF;font-size:11px">Identifying printers and IoT from PCAP</span></a></li></ul></details></li><li><details open=""><summary>זהויות, הרשאות ו-AD</summary><ul><li><a data-idx="16" href="#s16">הבנת מבנה AD - Users, Groups, OUs <span style="color:#9CA3AF;font-size:11px">AD structure basics</span></a></li><li><a data-idx="17" href="#s17">זיהוי הרשאות יתר מ-dump <span style="color:#9CA3AF;font-size:11px">Finding over-privileged accounts</span></a></li><li><a data-idx="18" href="#s18">Kerberos בפועל - מה חשוב למבחן <span style="color:#9CA3AF;font-size:11px">Kerberos basics for the exam</span></a></li></ul></details></li><li><details open=""><summary>וירטואליזציה (VMware, Hyper-V)</summary><ul><li><a data-idx="19" href="#s19">זיהוי VM מנתוני רשת <span style="color:#9CA3AF;font-size:11px">Spotting a VM from network data</span></a></li></ul></details></li><li><details open=""><summary>אבטחת רשתות - חוקי firewall ומעבר ביניהם</summary><ul><li><a data-idx="20" href="#s20">קריאת ACL של firewall <span style="color:#9CA3AF;font-size:11px">Reading firewall ACL</span></a></li></ul></details></li><li><details open=""><summary>ניתוח איומים ונתיבי תקיפה</summary><ul><li><a data-idx="21" href="#s21">זיהוי Lateral Movement בנתוני AD <span style="color:#9CA3AF;font-size:11px">Spotting lateral movement</span></a></li></ul></details></li><li><details open=""><summary>Troubleshooting</summary><ul><li><a data-idx="22" href="#s22">&#x27;השרת לא מגיב&#x27; - מתודולוגיה <span style="color:#9CA3AF;font-size:11px">The &#x27;server not responding&#x27; decision tree</span></a></li></ul></details></li><li><details open=""><summary>סימולציה: מבחן ברמת Beginner</summary><ul><li><a data-idx="23" href="#s23">מבחן קצר - 5 שאלות <span style="color:#9CA3AF;font-size:11px">Beginner simulation</span></a></li></ul></details></li><li><details open=""><summary>הכנה לראיונות - שאלות ותשובות מוצלחות</summary><ul><li><a data-idx="24" href="#s24">שאלות טכניות נפוצות <span style="color:#9CA3AF;font-size:11px">Common technical questions</span></a></li><li><a data-idx="25" href="#s25">שאלות התנהגות מרכזיות <span style="color:#9CA3AF;font-size:11px">Behavioral questions</span></a></li></ul></details></li></ul></div>
+</aside>
+<main class="slides-area" id="slidesArea">
+<section class="slide" data-idx="0" data-layer="0" id="s0"><div class="layer-context"><span class="layer-name">מתודולוגיה: חקירה מודיעינית של רשת</span> · ערך 1 מתוך 4</div><div class="entry-head"><h2>למה שיטת חקירה חשובה יותר ממונחים</h2><span class="en-name">Why method beats vocabulary</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>במבחן המיון יתנו לך כמות מידע שאתה לא יכול לקרוא במלואה. אם תלך לפי 'אני אסתכל על הכל ואזכור הגדרות' אתה תגמור בלי כלום. שיטה היא: רצף פעולות מוגדר, מכל סוג מידע אתה שואב שאלה אחת, ובכל שלב עוברים הלאה. במבחן, הציון לא על ההגדרות - על ההיסק.</div></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">שאלה: נתת לך PCAP של 40,000 חבילות, טבלת AD של 300 משתמשים, ו-150 שורות של Firewall rules. יש לך 90 דקות. מה הצעד הראשון שאתה עושה?</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><b>לא</b> לקרוא את ה-PCAP. <b>לא</b> לקרוא את ה-AD. הצעד הראשון הוא לספור: כמה כתובות IP ייחודיות יש ב-PCAP? כמה subnets יוצאים מזה? זה מגדיר את הגבולות של מה שאתה חוקר. רק אז - עבר ל-AD כדי לראות מי יושב איפה. חוקרים לא קוראים טקסט - הם בונים מפה.</div></details></div><div class="box viz"><div class="box-title">🔗 מקורות וסרטונים</div><ul style="margin:6px 0;padding-inline-start:20px;"><li><a href="https://www.cia.gov/static/9a5f1162fd0932c29bfed1c030edf4ae/Pyschology-of-Intelligence-Analysis.pdf" target="_blank" rel="noopener">איך חוקרים מודיעין חושבים (CIA Analytical Tradecraft - Richards Heuer)</a></li><li><a href="https://krebsonsecurity.com/" target="_blank" rel="noopener">Krebs - איך מגיעים ממצב &#x27;שום דבר&#x27; למיפוי של ארגון</a></li><li><a href="https://www.sans.org/podcasts/" target="_blank" rel="noopener">SANS Investigative Forensic Toolkit podcast</a></li></ul></div></section>
+<section class="slide" data-idx="1" data-layer="0" id="s1"><div class="layer-context"><span class="layer-name">מתודולוגיה: חקירה מודיעינית של רשת</span> · ערך 2 מתוך 4</div><div class="entry-head"><h2>שיטת 8 הצעדים</h2><span class="en-name">The 8-step method</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>כל תרגיל מתחיל וגומר באותה שיטה. למד אותה בעל פה, זה החוט שמחבר את כל השאר.</div></div><div class="box ml"><div class="box-title">🌐 שמונה הצעדים</div><div><ol style='padding-inline-start:20px'><li><b>Collect</b> - מה בכלל יש לי? רשום את מקורות המידע (PCAP, DHCP, AD, firewall, scan, DNS logs)</li><li><b>Enumerate</b> - ספור כל מקור: כמה IPים, כמה חשבונות, כמה פרוטוקולים, כמה חוקים. זה המסגרת.</li><li><b>Correlate</b> - מצא חיבורים בין מקורות: MAC מופיע ב-DHCP וגם ב-PCAP → אותו מכשיר. חשבון AD יושב בקבוצת 'Domain Admins' ועושה LDAP מ-IP מסוים → חברת האדמין יושבת פיזית שם.</li><li><b>Build picture</b> - שרטט את התמונה: מי דובר עם מי, מה תפקיד כל רכיב, איפה הגבולות.</li><li><b>Spot anomalies</b> - מה חורג מהנורמה? משתמש שעושה 2000 בקשות LDAP לדקה, שרת בלי הגנה בפורט 445, VLAN שמדבר ל-DMZ.</li><li><b>Hypothesize</b> - מה ההסברים האפשריים? תמיד 2-3 הסברים, לא אחד. 'יכול להיות X או Y'.</li><li><b>Validate</b> - איזו בדיקה נוספת הייתה מכריעה? אם אין לך את הנתון - רשום אותו כ-'מידע חסר'.</li><li><b>Report</b> - 3-5 בולטים: ממצא, סבירות, השפעה, פעולה מומלצת. הבוחן רוצה לראות סדר, לא דרמה.</li></ol><p><b>טיפ מהניסיון:</b> אם אתה נתקע באמצע, חזור צעד אחד אחורה - בד״כ דילגת על Correlate.</p></div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>אתה עובד על תרגיל ומוצא ש-192.168.1.47 שולח 10,000 בקשות DNS בדקה לכתובות אקראיות. מה הפעולה המיידית לפי שיטת 8 הצעדים?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> לכתוב בדוח &#x27;DGA, זיהוי תקיפה פעילה&#x27;</div><div style="margin:4px 0;"><b>ב.</b> לחזור ל-Correlate: מי בעל 192.168.1.47 לפי DHCP ולפי AD?</div><div style="margin:4px 0;"><b>ג.</b> להתעלם - DNS הוא תעבורה נורמלית ברובה</div><div style="margin:4px 0;"><b>ד.</b> לחסום ב-firewall</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> קפצת מ-Spot anomalies ישר ל-Report. דילגת על Hypothesize ו-Validate. יכול להיות גם: scanner פנימי, DNS server שבור, bot.</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. לפני שמכריעים על נוכחות של DGA, מבררים מי המכשיר - אם זה מדפסת עם firmware ישן זה הסבר אחר, אם זה laptop של משתמש admin זה דגל אדום. ההקשר קודם למסקנה.</p><p style="margin:4px 0;"><b>❌ ג:</b> 10,000 בקשות לדקה הוא כבר לא מהרגיל. חריגה סטטיסטית לא מתעלמים ממנה, גם אם לא תוקפים.</p><p style="margin:4px 0;"><b>❌ ד:</b> זו לא פעולת חקירה - זו תגובה. גם אם זו תקיפה, חסימה לפני הבנה פוגעת בחקירה (אובדן ראיות) ועלולה לחסום שירות לגיטימי.</p></div></details></div></section>
+<section class="slide" data-idx="2" data-layer="0" id="s2"><div class="layer-context"><span class="layer-name">מתודולוגיה: חקירה מודיעינית של רשת</span> · ערך 3 מתוך 4</div><div class="entry-head"><h2>7 הצעדים לרשת לא מוכרת</h2><span class="en-name">7 steps to profile an unknown network</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>אלגוריתם מעשי לרשת שרואה בפעם הראשונה. עובד גם עם PCAP בלבד, גם עם לוג scan, גם עם dump של AD. הסדר חשוב.</div></div><div class="box ml"><div class="box-title">🌐 הסדר שתעבוד בו</div><div><ol style='padding-inline-start:20px'><li><b>ספור subnets</b> - לפי כל IP אחר, חשוב איזה /24 הוא שייך. זו הגיאוגרפיה של הרשת.</li><li><b>מצא default gateway</b> בכל subnet - בד״כ .1 או .254. חפש IP שמקבל ARP רבים או שמופיע ב-ICMP Redirects.</li><li><b>DNS server</b> - הכתובת שכולם מדברים איתה UDP/53. בד״כ 1-2 כתובות ברשת.</li><li><b>DHCP server</b> - UDP/67+68. חפש את מי שעונה DHCP ACK.</li><li><b>Domain Controller</b> - LDAP/389, Kerberos/88, SMB/445. בד״כ מרובה פורטים.</li><li><b>נקודות NAT/firewall</b> - איפה כתובת פנימית הופכת לציבורית. במבנה: שרת edge.</li><li><b>רק אז</b> - תתחיל לחפש חריגות. בלי בסיס הזה, כל תעבורה תיראה חשודה.</li></ol></div></div><div class="box ana2"><div class="box-title">🗺️ תרגיל מיפוי מלא</div><div><b>תרגיל מיפוי:</b> נתונה חלק מטבלת ARP מרשת לא מוכרת. בנה את התמונה: כמה subnets? מי כנראה ה-gateway? מה אתה משער על הארגון?<br><br><pre class="code-block"><code class="code">192.168.10.1     00:50:56:aa:11:22   (seen in 3200 ARP replies)
+192.168.10.15    00:1a:2b:3c:4d:5e   (seen in 42 ARP requests)
+192.168.10.16    00:1a:2b:3c:4d:5f   (seen in 38 ARP requests)
+192.168.10.254   00:50:56:aa:33:44   (seen in 180 ARP replies)
+192.168.20.1     00:50:56:bb:11:22   (seen in 1100 ARP replies)
+192.168.20.50    f4:5c:89:11:22:33   (seen in 10 ARP requests)
+192.168.20.51    f4:5c:89:11:22:34   (seen in 9 ARP requests)
+10.10.10.5       00:0c:29:12:34:56   (seen in 2 ARP requests)</code></pre><b>מה אתה מזהה? רשום לפחות 4 תשובות.</b></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--muted);">💭 רמז</summary><div style="margin-top:4px;color:var(--muted);">רמז: שים לב למספר ה-ARP replies מול requests.</div></details><details style="margin-top:6px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">✅ פתרון מלא</summary><div style="margin-top:8px;"><ol style='padding-inline-start:20px'><li><b>3 subnets</b>: 192.168.10.0/24, 192.168.20.0/24, 10.10.10.0/24.</li><li><b>Gateways</b>: 192.168.10.1 ו-192.168.20.1 (הכי הרבה ARP replies - הם אלה שעונים בשם אחרים). 192.168.10.254 גם הרבה - אולי gateway שני, או שרת פנימי כמו printer server.</li><li><b>תחנות קצה</b>: 192.168.10.15/16 (OUI 00:1a:2b הוא Cisco - אולי פלאפונים/טלפונים IP?), 192.168.20.50/51 (OUI f4:5c:89 הוא Dell - עמדות עבודה).</li><li><b>רמז VMware</b>: OUI 00:50:56 ב-gateways וב-10.10.10.5 - סביבת ESXi! הרשת פוגשת מכונות וירטואליות. 10.10.10.5 הוא כנראה management interface של ה-host.</li><li><b>רשת נפרדת לניהול</b>: 10.10.10.0/24 נראית נפרדת - סביר להניח network management/VLAN מבודד.</li><li><b>חשוב להמשך</b>: תשאל אם יש גישה בין 192.168.0/16 לבין 10.10.10.0/24 - אם יש, זו חולשה.</li></ol></div></details></div></section>
+<section class="slide" data-idx="3" data-layer="0" id="s3"><div class="layer-context"><span class="layer-name">מתודולוגיה: חקירה מודיעינית של רשת</span> · ערך 4 מתוך 4</div><div class="entry-head"><h2>הבחנה בין עובדה, השערה ומסקנה</h2><span class="en-name">Fact vs Hypothesis vs Conclusion</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>הבוחן בודק את הבגרות המקצועית שלך בדיוק בנקודה הזאת. אם תכתוב 'השרת נפרץ' כשה-PCAP מראה רק SYN - תאבד נקודות. אם תכתוב 'קיימת תעבורה חריגה של SYN, אפשרות אחת היא סריקה; לאימות צריך לבדוק X ו-Y' - אתה אנליסט.</div></div><div class="box ml"><div class="box-title">🌐 3 הרמות</div><div><ul><li><b>עובדה</b>: מה שאתה רואה בפירוש בנתונים. 'ב-PCAP יש 1000 חבילות SYN מ-10.0.0.5 ל-10.0.0.10'. אין מקום לוויכוח.</li><li><b>השערה</b>: הסבר אפשרי לעובדות. 'יכול להיות סריקת פורטים, יכול להיות client שמנסה connection pool, יכול להיות application retry לולאה'.</li><li><b>מסקנה</b>: השערה שעברה אימות. 'בבדיקה נוספת של לוג application ב-10.0.0.5 ראיתי 1000 connection errors באותה דקה - מסקנה: bug בקוד, לא תקיפה'.</li></ul><p><b>כלל זהב</b>: כל טענה בדוח צריכה לקבל תיוג [עובדה] / [השערה] / [מסקנה מאומתת]. במבחן זה מראה שאתה חושב, לא רק רואה.</p></div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>ראית ב-PCAP שרת 10.0.0.50 מקבל 500 ניסיונות login ל-SSH מ-45 כתובות IP שונות בדקה. מה מהרכיבים הבאים הוא <b>עובדה</b>?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> השרת 10.0.0.50 מותקף ב-brute-force</div><div style="margin:4px 0;"><b>ב.</b> קיימות 500 חבילות עם SYN לפורט 22 מ-45 כתובות מקור בדקה</div><div style="margin:4px 0;"><b>ג.</b> התוקף משתמש ב-botnet</div><div style="margin:4px 0;"><b>ד.</b> השרת 10.0.0.50 פועל כ-SSH server</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> זו מסקנה, לא עובדה. המאפיין (500 ניסיונות) תואם brute-force אבל אפשר גם: distributed health check, load balancer מלמעלה, בוט לגיטימי של monitoring.</p><p style="margin:4px 0;"><b>✅ ב:</b> זו עובדה. מה שרואים ב-PCAP, בלי פרשנות.</p><p style="margin:4px 0;"><b>❌ ג:</b> השערה אפשרית, לא מאומתת. 45 כתובות יכולות להיות גם scanner פנימי לגיטימי, cluster של monitoring, או פשוט CDN.</p><p style="margin:4px 0;"><b>❌ ד:</b> השערה סבירה אבל לא עובדה - יכול להיות שהפורט פתוח אבל השירות עונה אחרת. לעובדה היית צריך לראות את ה-SSH banner או תגובה אפליקטיבית.</p></div></details></div></section>
+<section class="slide" data-idx="4" data-layer="1" id="s4"><div class="layer-context"><span class="layer-name">יסודות רשתות - מבחן אמריקאי מהיר</span> · ערך 1 מתוך 2</div><div class="entry-head"><h2>שאלות יסוד - סבב ראשון</h2><span class="en-name">Foundation drill 1</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>הפרק הזה הוא <b>אימון יבש</b> לשאלות אמריקאי בסגנון CompTIA Network+ / Cisco CCNA. כל שאלה כאן יכולה להופיע כמעט מילה-במילה במבחן. פתור בעל-פה, ואחרי זה קרא את ההסברים.</div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>באיזה שכבת OSI פועל Router?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> שכבה 2 (Data Link)</div><div style="margin:4px 0;"><b>ב.</b> שכבה 3 (Network)</div><div style="margin:4px 0;"><b>ג.</b> שכבה 4 (Transport)</div><div style="margin:4px 0;"><b>ד.</b> שכבה 7 (Application)</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> שכבה 2 היא Switch - הוא מעביר frames לפי MAC. ב-Router יש פעולה גבוהה יותר.</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. Router מעביר packets לפי כתובת IP, שהיא שכבה 3. זה ההבדל הבסיסי בינו לבין Switch.</p><p style="margin:4px 0;"><b>❌ ג:</b> שכבה 4 היא TCP/UDP - כאן מדברים על ports וחיבורים. Router לא בוחן TCP.</p><p style="margin:4px 0;"><b>❌ ד:</b> שכבה 7 היא HTTP/DNS/SMTP. Application Firewall (WAF) פועל כאן, אבל Router לא.</p></div></details></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>כתובת IP 192.168.50.75 עם subnet mask 255.255.255.192 - איזה subnet היא שייכת?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> 192.168.50.0/26</div><div style="margin:4px 0;"><b>ב.</b> 192.168.50.64/26</div><div style="margin:4px 0;"><b>ג.</b> 192.168.50.128/26</div><div style="margin:4px 0;"><b>ד.</b> 192.168.50.75/32</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> /26 = 255.255.255.192 נכון, אבל .0 כולל רק 192.168.50.0 עד 192.168.50.63. 192.168.50.75 מחוץ לטווח.</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. /26 פירושו 64 כתובות לכל subnet: 0-63, 64-127, 128-191, 192-255. 75 נופל בטווח 64-127, כלומר ה-subnet הוא 192.168.50.64.</p><p style="margin:4px 0;"><b>❌ ג:</b> זה הטווח 128-191. 75 מחוצה.</p><p style="margin:4px 0;"><b>❌ ד:</b> /32 הוא כתובת בודדת, לא subnet. לא התשובה שהשאלה מחפשת.</p></div></details></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>לקוח רוצה לגשת ל-www.example.com ולא יכול. הוא מצליח לעשות ping ל-8.8.8.8 ולשרת הפנימי. מה הכי סביר?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> בעיית DNS resolver</div><div style="margin:4px 0;"><b>ב.</b> ה-firewall חוסם HTTP</div><div style="margin:4px 0;"><b>ג.</b> כבל רשת מנותק</div><div style="margin:4px 0;"><b>ד.</b> Switch נפל</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: א</b></p><p style="margin:4px 0;"><b>✅ א:</b> ping לכתובת IP עובד = routing תקין, גם לרשת הפנימית וגם לאינטרנט. הבעיה בתרגום שם לכתובת = DNS לא עונה או שהכניסה שגויה.</p><p style="margin:4px 0;"><b>❌ ב:</b> אפשרות קיימת אבל הסימן היה שמנסה לפתוח את האתר, לא שגולש אחר כך. אם היה מצליח לפתוח את DNS היה רואה שגיאת connection timeout, לא name resolution.</p><p style="margin:4px 0;"><b>❌ ג:</b> אם הכבל היה מנותק גם ה-ping היה נכשל.</p><p style="margin:4px 0;"><b>❌ ד:</b> אותו הגיון - ping לרשת פנימית הצליח, אז הסוויצ&#x27; עובד.</p></div></details></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>איזה פרוטוקול הוא connection-oriented?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> UDP</div><div style="margin:4px 0;"><b>ב.</b> ICMP</div><div style="margin:4px 0;"><b>ג.</b> TCP</div><div style="margin:4px 0;"><b>ד.</b> IP</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ג</b></p><p style="margin:4px 0;"><b>❌ א:</b> UDP שולח ולא מחכה. אין setup, אין אישור, אין שחרור. מדהים ל-DNS/VoIP, לא ל-connection-oriented.</p><p style="margin:4px 0;"><b>❌ ב:</b> ICMP הוא דיווחי שגיאה והודעות בקרה. אין concept של session.</p><p style="margin:4px 0;"><b>✅ ג:</b> TCP עושה three-way handshake (SYN, SYN-ACK, ACK), מחזיק state, סוגר ב-FIN. הגדרה של connection-oriented.</p><p style="margin:4px 0;"><b>❌ ד:</b> IP הוא שכבה 3 ומעביר packet אחד אחד. אין קשר בין packets, אין state.</p></div></details></div></section>
+<section class="slide" data-idx="5" data-layer="1" id="s5"><div class="layer-context"><span class="layer-name">יסודות רשתות - מבחן אמריקאי מהיר</span> · ערך 2 מתוך 2</div><div class="entry-head"><h2>VLANs ו-Trunking</h2><span class="en-name">VLANs and Trunking</span></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>חיברת מחשב לפורט של Switch שמוגדר ל-VLAN 10. המחשב לא יכול לדבר עם שרת ב-VLAN 20. מה צריך?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> להוסיף כבל בין ה-switches</div><div style="margin:4px 0;"><b>ב.</b> להגדיר trunk port</div><div style="margin:4px 0;"><b>ג.</b> להגדיר router או L3 switch שיעשה inter-VLAN routing</div><div style="margin:4px 0;"><b>ד.</b> לחבר את המחשב גם ל-VLAN 20</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ג</b></p><p style="margin:4px 0;"><b>❌ א:</b> זה שכבה 1-2. הבעיה כאן שכבה 3 - ה-VLANs לא מחוברים.</p><p style="margin:4px 0;"><b>❌ ב:</b> Trunk בין switches נותן להעביר תעבורה של כמה VLANs על אותו קו, אבל זה לא פותר ניתוב בין VLANs.</p><p style="margin:4px 0;"><b>✅ ג:</b> נכון. VLANs מופרדים logically. כדי שתהיה תקשורת ביניהם נדרש router (או L3 switch) עם SVI (Switched Virtual Interface) לכל VLAN.</p><p style="margin:4px 0;"><b>❌ ד:</b> אפשר להגדיר native VLAN או access port בשני VLANs (לא נפוץ), אבל זו לא הדרך ה-standard. ל-production צריך routing.</p></div></details></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>על Trunk link (802.1Q), כמה bytes מתווספים לכל frame?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> אין תוספת</div><div style="margin:4px 0;"><b>ב.</b> 4 bytes</div><div style="margin:4px 0;"><b>ג.</b> 8 bytes</div><div style="margin:4px 0;"><b>ד.</b> 20 bytes</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> 802.1Q מוסיף tag עם VLAN ID.</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. 802.1Q tag = 4 bytes: 2 bytes TPID (0x8100), 2 bytes TCI (כולל 12-bit VLAN ID). חשוב כי זה משפיע על MTU - אם MTU של הקו הוא 1500, המחשב רואה 1500 ו-switch דוחף עוד 4.</p><p style="margin:4px 0;"><b>❌ ג:</b> זה QinQ (802.1ad - double tagging) שמשמש ISP, לא VLANs רגיל.</p><p style="margin:4px 0;"><b>❌ ד:</b> זה IP header, לא VLAN.</p></div></details></div></section>
+<section class="slide" data-idx="6" data-layer="2" id="s6"><div class="layer-context"><span class="layer-name">מיפוי טופולוגיה וארכיטקטורה</span> · ערך 1 מתוך 2</div><div class="entry-head"><h2>זיהוי טופולוגיה מ-nmap scan</h2><span class="en-name">Topology from nmap</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>nmap הוא הכלי הראשון שסורק רשת. התוצאות שלו - nmap -sn (ping scan), nmap -sS (SYN scan) - נראות כמו רעש. פה לומדים לקרוא אותן ולשחרר מהן מבנה.</div></div><div class="box ml"><div class="box-title">🌐 מה רואים בפלט nmap</div><div><p>nmap -sn 192.168.1.0/24 מחזיר רשימת מכשירים חיים. חשוב לשים לב:</p><ul><li><b>Hostname</b> - אם מופיע, אתה יודע את תפקידו. 'DC01' = Domain Controller. 'EXCHANGE' = mail server. '-PRN' = מדפסת.</li><li><b>MAC vendor</b> - OUI (3 bytes ראשונים) מגלה את היצרן. Dell/HP = שרת או עמדה. Apple = iPhone/Mac. VMware = וירטואלי. Cisco = ציוד תקשורת.</li><li><b>Response time</b> - שרת בד״כ מגיב מהר (<1ms ב-LAN). printer יכול לקחת 50-100ms. אם יש latency חריג - אולי VPN או hop נוסף.</li><li><b>Missing addresses</b> - חריגות. אם יש .1-.50 ואז קפיצה ל-.100-.150, האמצע הוא DMZ, VLAN אחר, או שרתי production.</li></ul></div></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">נתון הפלט הבא של nmap -sn - מה אתה מסיק על הרשת? רשום לפחות 5 מסקנות.
+
+<pre class="code-block"><code class="code">Nmap scan report for dc01.corp.local (10.10.1.10)
+Host is up (0.0012s latency).
+MAC Address: 00:50:56:A1:B2:C3 (VMware)
+
+Nmap scan report for dc02.corp.local (10.10.1.11)
+Host is up (0.0015s latency).
+MAC Address: 00:50:56:A1:B2:C4 (VMware)
+
+Nmap scan report for exchange.corp.local (10.10.1.20)
+Host is up (0.0018s latency).
+MAC Address: 00:50:56:A1:B2:C5 (VMware)
+
+Nmap scan report for 10.10.1.50
+Host is up (0.0023s latency).
+MAC Address: B8:27:EB:12:34:56 (Raspberry Pi Foundation)
+
+Nmap scan report for 10.10.1.75
+Host is up (0.045s latency).
+MAC Address: 00:1B:A9:11:22:33 (Brother)
+
+Nmap scan report for pc-marketing-01 (10.10.1.101)
+Host is up (0.0020s latency).
+MAC Address: 00:1C:B3:AA:BB:CC (Dell)
+
+Nmap scan report for pc-marketing-02 (10.10.1.102)
+Host is up (0.0019s latency).
+MAC Address: 00:1C:B3:AA:BB:CD (Dell)
+
+[... 48 more Dell PCs in range 10.10.1.101-150 ...]
+
+Nmap scan report for 10.10.1.200
+Host is up (0.0030s latency).
+MAC Address: 00:0F:66:11:22:33 (Cisco-Linksys)</code></pre></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><ol><li><b>סביבת production על VMware</b>: 3 שרתים (DC01, DC02, Exchange) כולם 00:50:56 - סביר להניח שרצים על אותו ESXi host.</li><li><b>יש DR או cluster</b>: DC01 ו-DC02 - שני Domain Controllers, מראה על תכנון redundancy.</li><li><b>Raspberry Pi לא מזוהה על .50</b> - חשוד! במקום עבודה corporate, Pi בלי hostname זה דגל אדום. יכול להיות: לגיטימי (IoT), honey pot, או shadow IT. דורש חקירה.</li><li><b>50 עמדות עבודה Dell</b> (מקביל/זהה בכמות למחלקת marketing) - subnet /24 לעמדות משתמשים.</li><li><b>.200 Cisco-Linksys</b> - נראה כמו router/AP זול. במקום עבודה בעל 50+ עמדות, זה חשוד - סביר להניח access point לא מאושר (Rogue AP).</li><li><b>אין Printer servers באמצע</b> - רק brother אחד ב-.75. 50 עמדות עבודה ו-1 מדפסת? או שחסרות מדפסות, או שהסריקה החמיצה אותן, או שהן על VLAN אחר.</li></ol></div></details></div></section>
+<section class="slide" data-idx="7" data-layer="2" id="s7"><div class="layer-context"><span class="layer-name">מיפוי טופולוגיה וארכיטקטורה</span> · ערך 2 מתוך 2</div><div class="entry-head"><h2>זיהוי מבנה הארגון מ-DNS zone</h2><span class="en-name">Org structure from DNS zone</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>DNS zone transfer (AXFR) הוא ה-goldmine של recon. ברוב הארגונים הוא חסום - אבל כשהוא פתוח, אתה מקבל את המפה המלאה של הרשת הפנימית.</div></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">ביצעת dig axfr corp.local @ns1.corp.local והנה תוצאות חלקיות. מה המבנה של הארגון?
+
+<pre class="code-block"><code class="code">; &lt;&lt;&gt;&gt; DiG 9.18.x &lt;&lt;&gt;&gt; axfr corp.local @ns1.corp.local
+corp.local.             3600    IN      SOA     ns1.corp.local.
+dc01                    3600    IN      A       10.10.1.10
+dc02                    3600    IN      A       10.10.1.11
+exchange                3600    IN      A       10.10.1.20
+sql-prod-01             3600    IN      A       10.10.2.50
+sql-prod-02             3600    IN      A       10.10.2.51
+sql-dev-01              3600    IN      A       10.10.3.50
+web-prod-lb             3600    IN      A       10.10.4.10
+web-prod-01             3600    IN      A       10.10.4.11
+web-prod-02             3600    IN      A       10.10.4.12
+web-dev-01              3600    IN      A       10.10.5.11
+jenkins                 3600    IN      A       10.10.3.100
+backup-nas              3600    IN      A       10.10.6.10
+vpn-gw                  3600    IN      A       10.10.7.1
+vpn-ext                 3600    IN      A       203.0.113.5
+admin-jump              3600    IN      A       10.10.7.100
+legacy-ftp              3600    IN      A       10.10.8.5</code></pre></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>מה שהבנת מ-15 שורות:</b></p><ul><li><b>סגמנטציה לפי תפקיד</b>: 10.10.1.0 = infrastructure (DC, Exchange). 10.10.2 = SQL production. 10.10.3 = Dev. 10.10.4 = web prod. 10.10.6 = backup. 10.10.7 = DMZ/VPN. 10.10.8 = legacy.</li><li><b>הפרדה prod/dev</b> - חיובית. אבל שים לב: jenkins ב-dev subnet (10.10.3) - אם יש לו הרשאות ל-prod זו חולשה קלאסית.</li><li><b>SQL cluster</b>: sql-prod-01 + sql-prod-02 = high availability.</li><li><b>Web cluster מאחורי load balancer</b>: web-prod-lb + 2 web-prod.</li><li><b>VPN gateway</b>: עם IP ציבורי (203.0.113.5) ופנימי. כלומר VPN concentrator.</li><li><b>admin-jump</b> = jumpbox / bastion. הכניסה הניהולית. חשוב לחקור מי נכנס אליו.</li><li><b>legacy-ftp</b> - FTP בשם 2026? דגל אדום. סביר להניח clear-text credentials. פגיעות ברורה.</li><li><b>חולשה אפשרית ביותר</b>: Jenkins (dev) + legacy-ftp (unencrypted) + admin-jump (single point) = נתיב תקיפה.</li><li><b>מה חסר</b>: אין מידע על Active Directory groups, firewall rules, או ACLs. התמונה חלקית - חשוב לציין בדוח.</li></ul></div></details></div></section>
+<section class="slide" data-idx="8" data-layer="3" id="s8"><div class="layer-context"><span class="layer-name">תרגיל מרכזי - מיפוי ארגון שלם (4-5 שעות)</span> · ערך 1 מתוך 3</div><div class="entry-head"><h2>לפני שתתחיל - עקרונות לפתרון התרגיל המרכזי</h2><span class="en-name">Principles before you start</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div><b>אל תתחיל לפתור את התרגיל הבא לפני שקראת את הדף הזה</b>. התרגיל הבא אורך 4-5 שעות של עבודה אמיתית. בלי שיטה, תבזבז את הזמן הזה על קריאה חוזרת של אותם הנתונים. עקרונות אלה מבוססים על שיטת 8 הצעדים (פרק 1) ועל הניסיון ש-70% מהטועים לא כשלו בגלל חוסר ידע, אלא בגלל סדר עבודה שגוי.</div></div><div class="box ml"><div class="box-title">🌐 7 העקרונות המרכזיים</div><div><ol style='padding-inline-start:20px;line-height:1.8;'><li><b>אל תקרא הכל לפני שאתה כותב משהו.</b> אם קראת 30 דקות ולא הורדת עדיין טבלה ראשונה - אתה בטח חוזר על עצמך. הבוחן נותן מסה גדולה בכוונה - הוא בודק אם יש לך סדר. פתח קובץ/גיליון, התחל לרשום ברגע שאתה רואה את הרכיב הראשון.</li><li><b>כל רכיב ברשת זקוק לשורה בטבלה.</b> אל תסלח לרכיב 'שכחתי אותו, הוא לא מעניין'. יכול להיות שהרכיב השקט הזה הוא מרכז התרגיל. רשום IP, MAC, hostname, מערכת הפעלה, תפקיד משוער, VLAN, בעלים - גם אם ריק.</li><li><b>הצלב בין מקורות מיד, לא בסוף.</b> ברגע שראית מכשיר ב-nmap, תחפש אותו גם ב-DHCP, גם ב-DNS. אם לא מופיע במקורות - זה ממצא. רשום. אל תדחה.</li><li><b>חפש חזרתיות של OUI</b> (3 bytes ראשונים של MAC). 15 מכשירים עם 00:50:56 = סביבת VMware מאוחדת. 1 מכשיר שחורג מזה - חקירה.</li><li><b>הפרדת הרשתות היא עקרון #1</b>. לכל VLAN יש תפקיד. עבור על firewall rules ושאל: 'איזה חוק מפר את ההפרדה?' - שם הנזק הגדול ביותר.</li><li><b>לכל חשבון שירות (svc_)</b>: בדוק את החברויות שלו. בדוק מתי שונתה סיסמה. אם הוא ב-Domain Admins - זה דגל אדום אוטומטי אלא אם יש תיעוד למה.</li><li><b>לוג logins הוא האוצר</b>. חשבון שלא התחבר שנה אבל פתאום מתחבר מגיאוגרפיה זרה בשעה 03:00 - שם התקיפה. קרא את הלוג בסדר זמנים, לא בסדר הרשום.</li></ol></div></div><div class="box ml"><div class="box-title">🌐 סדר העבודה המומלץ (4-5 שעות)</div><div><ol style='padding-inline-start:20px;line-height:1.8;'><li><b>שלב 1 (45 דק')</b>: קריאה ראשונה ומהירה של הכל. שום דבר לא עמוק. מטרה: 'כמה מקורות מידע יש לי? מה גודל כל אחד? מה פחות או יותר כל אחד אומר?' - סקירה בלבד.</li><li><b>שלב 2 (1 שעה)</b>: בניית מפת רכיבים. עובדים על nmap + DHCP + DNS ביחד. כל רכיב שקיים באחד חייב להופיע בכולם. חוסר = ממצא.</li><li><b>שלב 3 (1 שעה)</b>: בניית מפת הרשאות. עובדים על AD users + AD groups. מצליבים עם חשבונות שהשתמשו ב-jump box. מחפשים דורמנטיים ומצטרפים חדשים.</li><li><b>שלב 4 (45 דק')</b>: בניית מפת תעבורה. עובדים על tshark + firewall rules. כל flow שרואים - האם קיים חוק firewall שמאפשר אותו? כל חוק - האם רואים flow אמיתי שמשתמש בו? אם לא - חוק מיותר.</li><li><b>שלב 5 (45 דק')</b>: סינתזה - רשימת ממצאים. כל ממצא עם חומרה. מיון. בחירת שלושת הדברים הקריטיים לסיכום מנהלים.</li><li><b>שלב 6 (15 דק')</b>: כתיבה מסודרת של הדוח. אם הזמן נגמר לפני - זה האחרון שחייב להיות. דוח של 70% ממצאים מסודר עדיף על דוח של 100% ממצאים לא מסודר.</li></ol><p><b>סימן אזהרה:</b> אם אתה בשלב 2 כבר שעתיים - תעצור. עבור לשלבים הבאים גם עם מידע חלקי. עדיף תמונה חלקית על כולם מאשר תמונה מלאה על חלקיים.</p></div></div><div class="box ml"><div class="box-title">🌐 5 טעויות ששובטות את המבחן</div><div><ol style='padding-inline-start:20px;'><li><b>'אני אזכור את זה בראש'</b> - לא תזכור. נתונים חייבים להיות על נייר/גיליון ליד. ראש זה לקשירת החוטים, לא לאחסון.</li><li><b>'זה לא קשור לאבטחה, אדלג'</b> - כל נתון רלוונטי. OUI של הכרטיס מגלה מערכת הפעלה, מערכת הפעלה מגלה CVEs, CVEs מגלות נתיב תקיפה.</li><li><b>'יש הרבה FP (false positives), אני לא אציין את זה'</b> - תציין. ציין רמת ביטחון. 'סבירות בינונית' עדיף מהתעלמות. הבוחן בודק גם כיסוי גם דיוק.</li><li><b>'אני צריך לראות עוד מידע כדי להסיק'</b> - תרשום את זה כ-'מידע חסר' בדוח. לא לא להסיק. חוקר טוב יודע מה הוא לא יודע.</li><li><b>'אני יסיים את הכיסוי המלא קודם'</b> - לא. אחרי 3 שעות, אפילו אם לא גמרת - עבור לכתיבת הדוח. ציון על דוח חלקי מסודר > ציון על חקירה מלאה בלי דוח.</li></ol></div></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div><b>אתה מוכן?</b> עבור לכרטיס הבא, שם התרגיל עצמו. אל תעיף מבט בפתרון עד שסיימת. התרגיל בנוי שתוכל להצליח - אם תעבוד לפי העקרונות.</div></div></section>
+<section class="slide" data-idx="9" data-layer="3" id="s9"><div class="layer-context"><span class="layer-name">תרגיל מרכזי - מיפוי ארגון שלם (4-5 שעות)</span> · ערך 2 מתוך 3</div><div class="entry-head"><h2>התרגיל: Acme Industries - 320 עובדים, 10 מקורות מידע</h2><span class="en-name">The exercise: Acme Industries</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div><b>רקע</b>: Acme Industries היא חברת ייצור ישראלית בבעלות פרטית. 320 עובדים: 180 ב-HQ ת״א, 110 במפעל עפולה, 30 בסניפים. הסביבה: Active Directory אחד (acme.local), 2 DCs, סביבת VMware ESXi, קו ייצור עם SCADA, סביבת פיתוח + סביבת production + DMZ + VPN + legacy. ה-CISO ביקש סקירה מלאה. להלן המקורות שנאספו עבורך בכלים לגיטימיים.</div></div><div class="box ml"><div class="box-title">🌐 המקורות שעומדים לרשותך</div><div><p>לכל קובץ המידע נמצא בבלוק קוד נפרד למטה. תזכורת: קרא את דף העקרונות קודם.</p><ol><li>פלט nmap -sV על 10.10.0.0/16</li><li>DHCP leases - 50 כניסות</li><li>DNS zone transfer של acme.local</li><li>AD users export - 25 חשבונות מעניינים</li><li>AD groups export - 6 קבוצות קריטיות</li><li>Firewall rules - 18 חוקים מרכזיים</li><li>tshark output - conversations + DNS queries + SMB probes</li><li>Jump box RDP log - 50 שורות אחרונות</li><li>VMware CMDB - hosts, VMs, vSwitches</li></ol><p><b>משך מומלץ</b>: 4-5 שעות. זמן מקסימלי: 6 שעות.</p></div></div><div class="box ml"><div class="box-title">🌐 מקור 1 - nmap scan</div><div><pre class="code-block"><code class="code"># Full network scan - internal scan from the admin jump box
+# nmap -sV -T4 10.10.0.0/16 (results truncated to meaningful hosts)
+
+Nmap scan report for dc01.acme.local (10.10.1.10)
+MAC Address: 00:50:56:A1:B2:10 (VMware)
+OS: Windows Server 2019
+PORT     STATE  SERVICE     VERSION
+53/tcp   open   domain      Microsoft DNS
+88/tcp   open   kerberos-sec Microsoft Windows Kerberos
+135/tcp  open   msrpc       Microsoft Windows RPC
+389/tcp  open   ldap        Microsoft Windows AD LDAP
+445/tcp  open   microsoft-ds Microsoft Windows 10/Server 2019
+636/tcp  open   tcpwrapped
+3268/tcp open   ldap        Microsoft Windows AD LDAP (Global Catalog)
+
+Nmap scan report for dc02.acme.local (10.10.1.11)
+MAC Address: 00:50:56:A1:B2:11 (VMware)
+OS: Windows Server 2019
+PORT     STATE  SERVICE
+53,88,135,389,445,636,3268/tcp open (same as dc01)
+
+Nmap scan report for exchange.acme.local (10.10.1.20)
+MAC Address: 00:50:56:A1:B2:20 (VMware)
+OS: Windows Server 2019
+PORT     STATE  SERVICE     VERSION
+25/tcp   open   smtp        Microsoft Exchange smtpd
+443/tcp  open   https       Microsoft IIS httpd 10.0
+587/tcp  open   smtp-sub    Microsoft Exchange
+993/tcp  open   imaps
+995/tcp  open   pop3s
+
+Nmap scan report for fs01.acme.local (10.10.1.30)
+MAC Address: 00:50:56:A1:B2:30 (VMware)
+OS: Windows Server 2019
+PORT     STATE  SERVICE
+445/tcp  open   microsoft-ds (File Server - 14 shares visible, 2 anonymous-accessible)
+
+Nmap scan report for sql-prod.acme.local (10.10.2.10)
+MAC Address: 00:50:56:A1:B3:10 (VMware)
+OS: Windows Server 2019
+PORT     STATE  SERVICE
+1433/tcp open   ms-sql-s    Microsoft SQL Server 2019
+
+Nmap scan report for sql-prod-dr.acme.local (10.10.2.11)
+MAC Address: 00:50:56:A1:B3:11 (VMware)
+OS: Windows Server 2019
+PORT     STATE  SERVICE
+1433/tcp open   ms-sql-s    Microsoft SQL Server 2019
+
+Nmap scan report for web-prod-lb.acme.local (10.10.4.10)
+MAC Address: 00:50:56:A1:B4:10 (VMware)
+OS: Linux 5.15 (Ubuntu)
+PORT     STATE  SERVICE     VERSION
+80/tcp   open   http        nginx 1.18.0
+443/tcp  open   http        nginx 1.18.0
+
+Nmap scan report for web-prod-01.acme.local (10.10.4.11)
+PORT     STATE  SERVICE
+80,443,8080/tcp open  (same as 02)
+
+Nmap scan report for web-prod-02.acme.local (10.10.4.12)
+PORT     STATE  SERVICE
+80,443,8080/tcp open
+
+Nmap scan report for jenkins.acme.local (10.10.3.100)
+MAC Address: 00:50:56:A1:B5:00 (VMware)
+OS: Linux 5.15 (Ubuntu)
+PORT     STATE  SERVICE     VERSION
+22/tcp   open   ssh         OpenSSH 8.2
+8080/tcp open   http        Jetty 9.4.43 (Jenkins)
+50000/tcp open  http        Jenkins JNLP agent port
+
+Nmap scan report for sql-dev.acme.local (10.10.3.50)
+MAC Address: 00:50:56:A1:B5:50 (VMware)
+OS: Windows Server 2016
+PORT     STATE  SERVICE
+1433/tcp open   ms-sql-s    Microsoft SQL Server 2016
+
+Nmap scan report for backup-nas.acme.local (10.10.6.10)
+MAC Address: 00:0C:29:B6:10:00 (VMware)
+OS: TrueNAS CORE 13.0
+PORT     STATE  SERVICE
+22/tcp   open   ssh
+445/tcp  open   microsoft-ds
+2049/tcp open   nfs
+
+Nmap scan report for vpn-gw.acme.local (10.10.7.1)
+MAC Address: 00:1B:17:12:34:56 (Palo Alto Networks)
+OS: Palo Alto PAN-OS 10.x
+PORT     STATE  SERVICE
+443/tcp  open   https (GlobalProtect)
+4443/tcp open   https (management - should not be internal-facing)
+
+Nmap scan report for admin-jump.acme.local (10.10.7.100)
+MAC Address: 00:50:56:A1:B7:64 (VMware)
+OS: Windows Server 2019
+PORT     STATE  SERVICE
+3389/tcp open   ms-wbt-server  Microsoft Terminal Services
+
+Nmap scan report for legacy-ftp.acme.local (10.10.8.5)
+MAC Address: 00:0C:29:C8:05:00 (VMware)
+OS: Windows Server 2008 R2 (!) - end-of-support since January 2020
+PORT     STATE  SERVICE     VERSION
+21/tcp   open   ftp         Microsoft ftpd
+445/tcp  open   microsoft-ds
+
+Nmap scan report for scada-plc-01.acme.local (10.10.9.10)
+MAC Address: 00:1D:9C:C7:AA:BB (Rockwell Automation)
+PORT     STATE  SERVICE
+44818/tcp open  EtherNet/IP  (industrial control)
+80/tcp   open   http         (ancient embedded web)
+
+Nmap scan report for scada-hmi.acme.local (10.10.9.20)
+MAC Address: 00:1D:9C:C7:AA:BC (Rockwell Automation)
+PORT     STATE  SERVICE
+3389/tcp open   ms-wbt-server  (?!  RDP into SCADA HMI from where?)
+
+Nmap scan report for pc-cfo (10.10.5.42)
+MAC Address: 00:1C:B3:AA:BB:CC (Dell)
+OS: Windows 10
+PORT     STATE  SERVICE
+445/tcp  open   microsoft-ds
+3389/tcp open   ms-wbt-server  (RDP enabled on user PC - unusual)
+
+Nmap scan report for pc-marketing-15 (10.10.5.55)
+MAC Address: 00:1C:B3:AA:BE:FF (Dell)
+OS: Windows 10
+PORT     STATE  SERVICE
+445/tcp  open   microsoft-ds
+
+Nmap scan report for 10.10.5.200
+MAC Address: B8:27:EB:99:88:77 (Raspberry Pi Foundation)
+OS: Linux 5.10 (Raspbian)
+PORT     STATE  SERVICE     VERSION
+22/tcp   open   ssh         OpenSSH 7.9p1 Debian 10 (!)
+80/tcp   open   http        lighttpd 1.4.59
+1883/tcp open   mqtt
+5900/tcp open   vnc         (no auth required - banner shows RealVNC 4.x)
+
+Nmap scan report for printer-hp-floor2.acme.local (10.10.5.250)
+MAC Address: 48:0F:CF:12:34:56 (Hewlett Packard)
+PORT     STATE  SERVICE
+80,443,515,631,9100/tcp open
+
+Nmap scan report for 10.10.9.99 (not in DNS)
+MAC Address: 00:0C:29:FF:FF:FF (VMware)
+OS: Windows 7 (!) - end-of-support January 2020
+PORT     STATE  SERVICE
+445/tcp  open   microsoft-ds
+3389/tcp open   ms-wbt-server
+(SMB signing: not required - vulnerable to relay)
+
+Nmap scan report for 10.10.7.200 (not in DNS)
+MAC Address: 00:0F:66:AA:BB:CC (Cisco-Linksys E900)
+OS: Linux (custom firmware)
+PORT     STATE  SERVICE
+80/tcp   open   http (consumer-grade router admin panel, default creds suspected)</code></pre></div></div><div class="box ml"><div class="box-title">🌐 מקור 2 - DHCP leases</div><div><pre class="code-block"><code class="code"># DHCP server (Windows Server 2019 on 10.10.1.5) - recent leases (filtered to interesting ones)
+# Format: IP | MAC | Hostname | Lease start
+
+10.10.1.10 | 00:50:56:A1:B2:10 | DC01              | 2024-01-10 (static - reservation)
+10.10.1.11 | 00:50:56:A1:B2:11 | DC02              | 2024-01-10 (static)
+10.10.1.20 | 00:50:56:A1:B2:20 | EXCHANGE          | 2024-01-10 (static)
+10.10.1.30 | 00:50:56:A1:B2:30 | FS01              | 2024-01-10 (static)
+10.10.2.10 | 00:50:56:A1:B3:10 | SQL-PROD          | 2024-01-10 (static)
+10.10.2.11 | 00:50:56:A1:B3:11 | SQL-PROD-DR       | 2024-01-10 (static)
+10.10.3.50 | 00:50:56:A1:B5:50 | SQL-DEV           | 2024-01-10 (static)
+10.10.3.100| 00:50:56:A1:B5:00 | JENKINS           | 2024-01-10 (static)
+10.10.4.10 | 00:50:56:A1:B4:10 | WEB-PROD-LB       | 2024-01-10 (static)
+10.10.4.11 | 00:50:56:A1:B4:11 | WEB-PROD-01       | 2024-01-10 (static)
+10.10.4.12 | 00:50:56:A1:B4:12 | WEB-PROD-02       | 2024-01-10 (static)
+10.10.5.42 | 00:1C:B3:AA:BB:CC | PC-CFO            | 2026-12-23 09:14 (user PC)
+10.10.5.55 | 00:1C:B3:AA:BE:FF | PC-MARKETING-15   | 2026-12-23 08:02 (user PC)
+10.10.5.100| 00:1C:B3:11:22:33 | PC-ADMIN-JOHN     | 2024-11-15 (!) last lease over 2 years ago
+10.10.5.110| 00:1C:B3:AB:CD:EF | PC-SYSADMIN-BOB   | 2026-12-23 07:50
+10.10.5.200| B8:27:EB:99:88:77 | raspberrypi       | 2026-12-23 06:00 (!) not in corporate inventory
+10.10.5.250| 48:0F:CF:12:34:56 | NPI123456         | 2026-11-20 (printer)
+10.10.6.10 | 00:0C:29:B6:10:00 | BACKUP-NAS        | 2024-01-10 (static)
+10.10.7.100| 00:50:56:A1:B7:64 | ADMIN-JUMP        | 2024-01-10 (static)
+10.10.8.5  | 00:0C:29:C8:05:00 | LEGACY-FTP        | 2024-01-10 (static - Windows 2008 R2 EoL)
+10.10.9.10 | 00:1D:9C:C7:AA:BB | SCADA-PLC-01      | 2024-01-10 (static - Rockwell)
+10.10.9.20 | 00:1D:9C:C7:AA:BC | SCADA-HMI         | 2024-01-10 (static - Rockwell)
+10.10.9.99 | 00:0C:29:FF:FF:FF | WIN7-SCADA-TOOL   | 2026-12-21 (!) Windows 7 still in service
+10.10.7.200| 00:0F:66:AA:BB:CC | linksys           | 2026-12-22 (!) consumer router inside admin VLAN
+
+# Total active leases: 237 (list truncated; the others are regular user PCs in 10.10.5.0/24)
+# Notable: 10.10.5.100 has an unexpired reservation but no lease renewal in 2+ years = dormant PC</code></pre></div></div><div class="box ml"><div class="box-title">🌐 מקור 3 - DNS zone</div><div><pre class="code-block"><code class="code"># dig axfr acme.local @dc01.acme.local (TRUNCATED - key records)
+
+; &lt;&lt;&gt;&gt; DiG 9.18.x &lt;&lt;&gt;&gt; axfr acme.local @dc01.acme.local
+; (1 server found)
+;; global options: +cmd
+acme.local.               3600 IN SOA  dc01.acme.local. admin.acme.local. 2026122301 ...
+acme.local.               3600 IN NS   dc01.acme.local.
+acme.local.               3600 IN NS   dc02.acme.local.
+dc01                      3600 IN A    10.10.1.10
+dc02                      3600 IN A    10.10.1.11
+exchange                  3600 IN A    10.10.1.20
+autodiscover              3600 IN A    10.10.1.20
+mail                      3600 IN CNAME exchange.acme.local.
+fs01                      3600 IN A    10.10.1.30
+sql-prod                  3600 IN A    10.10.2.10
+sql-prod-dr               3600 IN A    10.10.2.11
+sql-dev                   3600 IN A    10.10.3.50
+jenkins                   3600 IN A    10.10.3.100
+web-prod-lb               3600 IN A    10.10.4.10
+web-prod-01               3600 IN A    10.10.4.11
+web-prod-02               3600 IN A    10.10.4.12
+web-dev-01                3600 IN A    10.10.3.11
+backup-nas                3600 IN A    10.10.6.10
+vpn-gw                    3600 IN A    10.10.7.1
+vpn-ext                   3600 IN A    203.0.113.45
+admin-jump                3600 IN A    10.10.7.100
+legacy-ftp                3600 IN A    10.10.8.5
+scada-plc-01              3600 IN A    10.10.9.10
+scada-hmi                 3600 IN A    10.10.9.20
+_kerberos._tcp            3600 IN SRV  0 100 88  dc01.acme.local.
+_kerberos._tcp            3600 IN SRV  0 100 88  dc02.acme.local.
+_ldap._tcp                3600 IN SRV  0 100 389 dc01.acme.local.
+_ldap._tcp                3600 IN SRV  0 100 389 dc02.acme.local.
+_ldap._tcp.dc._msdcs      3600 IN SRV  0 100 389 dc01.acme.local.
+acme.local.               3600 IN SOA  dc01.acme.local. ...
+;; XFR size: 34 records (success)</code></pre></div></div><div class="box ml"><div class="box-title">🌐 מקור 4 - AD users</div><div><pre class="code-block"><code class="code"># AD user export (subset) - PowerShell: Get-ADUser -Filter * -Properties MemberOf,LastLogonDate,Enabled
+# Format: samAccountName | Enabled | LastLogon | MemberOf (relevant groups only)
+
+Administrator        | True  | 2026-12-23 | Domain Admins, Enterprise Admins, Schema Admins
+krbtgt               | False | NEVER      | (built-in, rightly disabled)
+guest                | False | NEVER      | (built-in)
+john.admin           | True  | 2024-09-15 | Domain Admins, Enterprise Admins        (!) no logon 2+ years
+bob.sysadmin         | True  | 2026-12-23 | Domain Admins, Server Operators
+alice.cto            | True  | 2026-12-22 | Domain Admins, SharePoint-Admins
+charlie.cfo          | True  | 2026-12-23 | SharePoint-Finance, SharePoint-Admins   (!) no MFA flag set
+david.hr             | True  | 2026-12-23 | SharePoint-HR, HR-Managers
+eve.marketing        | True  | 2026-12-23 | Marketing, SharePoint-Marketing
+frank.rnd            | True  | 2026-12-23 | RnD, Developers
+george.helpdesk      | True  | 2026-12-23 | Helpdesk, Domain Admins                 (!) helpdesk with DA
+helen.ops            | True  | 2026-12-23 | Operations, Server Operators
+ian.security         | True  | 2026-12-23 | Security, Domain Admins
+jenny.intern         | True  | 2026-12-22 | Interns
+ken.contractor       | True  | 2026-12-23 | Contractors, Operations                 (!) contractor in Ops
+laura.finance        | True  | 2026-12-23 | Finance
+mike.sales           | True  | 2026-12-23 | Sales
+nick.scada-op        | True  | 2026-12-23 | SCADA-Operators, Domain Users
+olga.scada-op        | True  | 2026-12-23 | SCADA-Operators, Domain Users
+svc_sql              | True  | 2026-12-23 | SQL-Service, Domain Users               SPN: MSSQLSvc/sql-prod.acme.local:1433
+svc_backup           | True  | 2026-12-23 | Domain Admins, Backup Operators         (!!) DA for backup job
+svc_jenkins          | True  | 2026-12-23 | Domain Admins, Developers               (!!) DA for CI/CD
+svc_exchange         | True  | 2026-12-23 | Organization Management, Domain Users
+svc_scanner          | True  | 2026-11-01 | Domain Users                            (SPN registered)
+svc_sharepoint       | True  | 2026-12-23 | SharePoint-Admins
+test                 | True  | 2024-02-10 | Domain Admins                           (!!) test account in DA, 2y unused</code></pre></div></div><div class="box ml"><div class="box-title">🌐 מקור 5 - AD groups</div><div><pre class="code-block"><code class="code"># Selected group memberships (Get-ADGroupMember ...)
+
+Domain Admins (8 members):
+  - Administrator
+  - john.admin                    (dormant 2 years)
+  - bob.sysadmin
+  - alice.cto                     (CTO - should use PAM, not daily DA)
+  - george.helpdesk               (helpdesk should NOT be DA)
+  - ian.security
+  - svc_backup                    (service account)
+  - svc_jenkins                   (service account)
+  - test                          (stale test account)
+
+Enterprise Admins (3 members):
+  - Administrator
+  - john.admin
+  - alice.cto
+
+Server Operators (4 members):
+  - bob.sysadmin
+  - helen.ops
+  - ken.contractor                (contractor with Server Operators = can shutdown servers)
+
+Backup Operators (2 members):
+  - svc_backup
+  - helen.ops
+
+SharePoint-Finance (3 members):
+  - charlie.cfo
+  - laura.finance
+  - marketing.team                (?) why is marketing.team in Finance SharePoint?
+
+SCADA-Operators (5 members):
+  - nick.scada-op
+  - olga.scada-op
+  - Domain Users                  (!!) entire Domain Users is a member - every user has SCADA access</code></pre></div></div><div class="box ml"><div class="box-title">🌐 מקור 6 - Firewall rules</div><div><pre class="code-block"><code class="code"># Perimeter firewall (Palo Alto) - key rules, inbound and intra-zone (truncated)
+# Zones: Internet, DMZ, Corp (10.10.5.0/24+others), Prod (10.10.1,2,4,6.0/24), Admin (10.10.7.0/24), SCADA (10.10.9.0/24), Dev (10.10.3.0/24)
+
+Rule 1  | Internet -&gt; DMZ        | allow | tcp/80,443 to web-prod-lb                         | OK
+Rule 2  | Internet -&gt; Admin      | allow | tcp/443 to vpn-gw (GlobalProtect)                  | OK
+Rule 3  | Internet -&gt; Admin      | allow | tcp/4443 to vpn-gw management                      | (!) mgmt exposed to internet
+Rule 4  | DMZ -&gt; Prod            | allow | tcp/1433 web-prod-* to sql-prod                    | OK
+Rule 5  | DMZ -&gt; Prod            | allow | tcp/445 web-prod-* to fs01                         | (?) why SMB to fileserver from DMZ?
+Rule 6  | Corp -&gt; Prod           | allow | tcp/445,88,389 any to dc01, dc02                   | OK
+Rule 7  | Corp -&gt; Prod           | allow | tcp/1433 any to sql-prod                           | (!) all users to prod SQL? should be just app servers
+Rule 8  | Corp -&gt; SCADA          | deny  | any                                                | OK
+Rule 9  | Dev -&gt; Prod            | allow | tcp/1433 jenkins to sql-prod                       | (!!) Jenkins reaches PROD DB
+Rule 10 | Dev -&gt; Prod            | allow | tcp/22,445 jenkins to *.prod                       | (!!) Jenkins SSH into prod
+Rule 11 | Admin -&gt; any           | allow | any any                                            | (!!) admin VLAN has full access
+Rule 12 | SCADA-HMI -&gt; SCADA-PLC | allow | tcp/44818                                          | OK
+Rule 13 | SCADA -&gt; Corp          | allow | tcp/3389 scada-hmi to any                          | (!!) SCADA out to Corp RDP?
+Rule 14 | any -&gt; legacy-ftp      | allow | tcp/21,445                                         | (!) legacy FTP on Win2008 R2 open to all
+Rule 15 | any -&gt; backup-nas      | allow | tcp/22,445,2049                                    | (!) backup nas open to all internal
+Rule 16 | Corp-PC-CFO -&gt; any     | allow | any                                                | (!!) specific user PC with any-any
+Rule 17 | Internet -&gt; any        | deny  | any                                                | default - OK
+Rule 18 | any -&gt; any             | deny  | any                                                | default (implicit)
+
+# Note: no rule explicitly blocks Dev &lt;-&gt; SCADA or Corp &lt;-&gt; SCADA on specific services except rule 8
+# but rule 8 allows if the traffic matches another earlier allow... ordering matters!</code></pre></div></div><div class="box ml"><div class="box-title">🌐 מקור 7 - tshark output</div><div><pre class="code-block"><code class="code"># tshark -r acme-10min-capture.pcap -q -z conv,ip | head -40
+# (conversations ordered by bytes, trimmed to interesting ones)
+
+&lt;-&gt;                                       |   &lt;-   | &lt;-   Bytes  |  -&gt; Bytes   |  Total
+10.10.5.200   &lt;-&gt;  185.228.168.169 (1883)        451      61200        15420      76620  (!!) MQTT to external IP
+10.10.5.200   &lt;-&gt;  dns.quad9.net (53)             23       1800         2100       3900   (OK - DNS)
+10.10.5.42    &lt;-&gt;  sharepoint.acme.local (443)    82       8400       350000     358400   (CFO large upload? OK)
+10.10.5.42    &lt;-&gt;  i.pinimg.com (443)            100      12000        95000     107000   (OK - pinterest)
+pc-marketing-15 &lt;-&gt; 143.244.44.80 (443)            6        720         3200       3920   (OK - CDN)
+10.10.9.99    &lt;-&gt;  download.windowsupdate.com      12       1440         8500       9940   (Win7 getting updates? suspicious)
+10.10.9.99    &lt;-&gt;  45.76.17.88 (443)              88      10560       130000     140560   (!!) Win7 machine to a Vultr IP
+jenkins       &lt;-&gt;  github.com (443)              150      18000       450000     468000   (OK - Jenkins pulls)
+jenkins       &lt;-&gt;  sql-prod (1433)               250      30000       850000     880000   (!) Jenkins to PROD SQL
+jenkins       &lt;-&gt;  web-prod-01 (22)               80       9600       120000     129600   (!) Jenkins SSH to prod web
+john-admin-pc &lt;-&gt;  (no traffic)                    0          0            0          0   (confirms dormant)
+10.10.5.100   &lt;-&gt;  (no traffic in 10 minutes)      0          0            0          0
+
+# tshark -r acme-10min-capture.pcap -Y &#x27;dns.qry.name&#x27; -T fields -e ip.src -e dns.qry.name | head -30
+# (trimmed DNS queries from suspicious hosts)
+
+10.10.9.99   kqoebfqvnhklwc.ddns.net
+10.10.9.99   zjpwelfxnhklab.ddns.net
+10.10.9.99   mgvpekfznmhkab.ddns.net
+10.10.9.99   nvkbfwqxlkpmac.ddns.net
+10.10.9.99   epvjqksfnmhkab.ddns.net
+# (above pattern: DGA-like - 30+ queries per minute to random *.ddns.net names)
+
+10.10.5.200  gw.openwrt.local
+10.10.5.200  broker.mqtt-dashboard.com
+10.10.5.200  pool.ntp.org
+10.10.5.200  home.security.lan             (!!) hostname suggests personal home-security device
+
+# tshark -r acme-10min-capture.pcap -Y &#x27;tcp.flags == 2 and tcp.dstport == 445&#x27; -T fields -e ip.src -e ip.dst
+# (SYN to SMB)
+
+10.10.3.100 10.10.4.11    (jenkins -&gt; web-prod)
+10.10.3.100 10.10.4.12    (jenkins -&gt; web-prod)
+10.10.3.100 10.10.1.30    (jenkins -&gt; fs01)
+10.10.3.100 10.10.6.10    (jenkins -&gt; backup-nas)
+# Jenkins is scanning SMB. Why does a build server need SMB discovery?</code></pre></div></div><div class="box ml"><div class="box-title">🌐 מקור 8 - Jump box RDP log</div><div><pre class="code-block"><code class="code"># Last 50 logins to admin-jump.acme.local (RDP) - auth.log tail
+
+2026-12-23 07:45  bob.sysadmin   from 10.10.5.110 (his PC)       SUCCESS
+2026-12-23 07:52  alice.cto      from 10.10.5.10 (her PC)        SUCCESS
+2026-12-23 08:10  ian.security   from 10.10.5.25                 SUCCESS
+2026-12-23 09:30  george.helpdesk from 10.10.5.200 (!)            SUCCESS   (helpdesk from Raspberry Pi IP?)
+2026-12-23 09:31  svc_backup     from 10.10.6.10 (backup-nas)     SUCCESS   (!) service account via RDP?
+2026-12-23 10:15  bob.sysadmin   from 10.10.5.110                SUCCESS
+2026-12-22 22:30  Administrator  from 203.0.113.99 (external)    SUCCESS   (!!) direct Administrator from internet
+2026-12-22 22:31  Administrator  from 203.0.113.99               SUCCESS
+2026-12-22 22:33  Administrator  from 203.0.113.99               SUCCESS
+2026-12-22 23:00  svc_jenkins    from 10.10.3.100                SUCCESS   (!!) CI runner via RDP?
+2026-12-22 15:20  ken.contractor from 10.10.5.88                 SUCCESS
+2026-12-22 03:17  john.admin     from 85.214.11.202 (Germany)    FAILED x40 (!!) brute force attempt on dormant admin
+2026-12-22 03:19  john.admin     from 85.214.11.202              SUCCESS    (!!) THEN SUCCEEDED
+2026-12-22 03:20  john.admin     from 85.214.11.202              SUCCESS
+2026-12-22 03:45  john.admin     from 85.214.11.202              SUCCESS
+2026-12-21 02:45  Administrator  from 103.44.252.18 (Vietnam)    FAILED x25 (!) brute force attempt (failed)
+...</code></pre></div></div><div class="box ml"><div class="box-title">🌐 מקור 9 - VMware CMDB</div><div><pre class="code-block"><code class="code"># VMware CMDB extract - host roles and risk tags
+Host              VM count   Role                 OS Mix                              Notes
+esxi-01.acme      28         Prod + DMZ           Mixed Win2019 + Ubuntu 22.04        2 clusters share same host (!)
+esxi-02.acme      22         Prod (HA to esxi-01) Win2019 + Ubuntu 22.04              same cluster
+esxi-03.acme      15         Dev + Jenkins         Ubuntu 20.04 mostly                 Jenkins on same host as web-dev
+esxi-04.acme      8          SCADA + DMZ          Windows 7, Win2008 R2, Win2019     (!!) SCADA on same ESXi as DMZ-facing VM
+esxi-05.acme      12         Admin + Backup       Win2019 + TrueNAS                    backup-nas on same host as admin-jump (!)
+
+# Shared vSwitches (ESXi host-level):
+# esxi-04 vSwitch0: SCADA VLAN 9 + DMZ VLAN 4 on SAME VSWITCH (if tagging fails, bleed)
+# esxi-05 vSwitch0: Admin VLAN 7 + Backup subnet 10.10.6 on same vSwitch (acceptable if portgroups right)
+
+# vCenter credentials: last changed 2024-06 (over 2.5 years)</code></pre></div></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">המשימה המלאה שלך (אל תפתח פתרון עד שסיימת)</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>הסתכל על <b>כל</b> המידע לעיל. המטרה:</p>
+<ol>
+<li><b>מפת רכיבים</b> - טבלה מלאה: IP, hostname, תפקיד, VLAN, בעל, חשד שאלמוני (shadow IT).</li>
+<li><b>מפת משתמשים והרשאות</b> - מי Domain Admin ולמה. מי ב-Backup Operators. מי שירות. דגל אדום לכל חשבון שלדעתך אסור שיהיה איפה שהוא.</li>
+<li><b>מפת תעבורה</b> - מאיפה לאן עובר, כולל חיבורים שהם 'לא היו צריכים'.</li>
+<li><b>רשימת ממצאים</b> - כל ממצא: (א) מה הממצא, (ב) מאיזה מקור הוא בא, (ג) חומרה (קריטי/גבוה/בינוני/נמוך), (ד) סבירות ניצול, (ה) תיקון מומלץ.</li>
+<li><b>נתיב תקיפה</b> - בחר תרחיש של תוקף מבחוץ. כתב 'התוקף מתחיל מ-X, הוא עובר ל-Y, הוא מגיע ל-Z'. ציין איזו חולשה מהממצאים שלך משמשת בכל קפיצה.</li>
+<li><b>סיכום מנהלים</b> - פסקה אחת של 5-7 שורות. לא רשימת כל בעיה - 3 הדברים הכי חשובים.</li>
+</ol>
+<p><b>זמן מומלץ</b>: 4-5 שעות. אם אתה גומר ב-90 דקות, החמצת הרבה. אם אתה תקוע 8 שעות, קרא את דף העקרונות שוב.</p>
+<p><b>לפני שאתה מתחיל</b>: קרא את דף העקרונות שבכרטיס הקודם. הוא הגורם הכי חשוב להצלחה כאן.</p>
+</div></details></div></section>
+<section class="slide" data-idx="10" data-layer="3" id="s10"><div class="layer-context"><span class="layer-name">תרגיל מרכזי - מיפוי ארגון שלם (4-5 שעות)</span> · ערך 3 מתוך 3</div><div class="entry-head"><h2>פתרון מלא לתרגיל המרכזי</h2><span class="en-name">Full solution to the central exercise</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div><b>אזהרה</b>: קרא את הפתרון רק אחרי שעבדת לפחות 3 שעות לבד על התרגיל, או שאתה בודק את התשובה שלך. קריאה של הפתרון מראש תהרוס את התועלת הלימודית - הבוחן שלך ייתן תרגיל דומה, לא זהה, והכשרון לפתור אותו בא מההתנסות, לא מהקריאה.</div></div><div class="box ml"><div class="box-title">🌐 הפתרון המלא</div><div>
+<p><b>הפתרון המלא</b>. אל תקרא אותו עד שסיימת. לפחות ניסית - גם פתרון חלקי שלך שונה מזה שתקרא. עצור עכשיו, חזור לתרגיל, נסה.</p>
+
+<h3 style="color:var(--accent);">1. מפת רכיבים (36 רכיבים)</h3>
+<p><b>Infrastructure core (VLAN 1 - 10.10.1.x)</b>: dc01, dc02 (Domain Controllers HA), exchange (Mail), fs01 (File server, 14 shares, 2 אנונימיים = דליפת מידע פוטנציאלית), DHCP server (10.10.1.5).</p>
+<p><b>Production data (VLAN 2 - 10.10.2.x)</b>: sql-prod + sql-prod-dr (SQL AlwaysOn).</p>
+<p><b>Development (VLAN 3 - 10.10.3.x)</b>: sql-dev, jenkins, web-dev-01.</p>
+<p><b>Production web (VLAN 4 - 10.10.4.x)</b>: web-prod-lb (nginx), web-prod-01, web-prod-02.</p>
+<p><b>Corporate users (VLAN 5 - 10.10.5.x)</b>: ~237 מכשירים. בולט: PC-CFO, PC-ADMIN-JOHN (דורמנטי), PC-SYSADMIN-BOB, מדפסת HP, <b>raspberrypi ב-10.10.5.200 (shadow IT!)</b>.</p>
+<p><b>Backup (VLAN 6 - 10.10.6.x)</b>: backup-nas (TrueNAS).</p>
+<p><b>Admin (VLAN 7 - 10.10.7.x)</b>: vpn-gw (Palo Alto GlobalProtect), admin-jump (RDP), <b>10.10.7.200 linksys - נתב ביתי ב-Admin VLAN! קריטי</b>.</p>
+<p><b>Legacy (VLAN 8 - 10.10.8.x)</b>: legacy-ftp - <b>Windows 2008 R2, EoL מ-2020, FTP ו-SMB פתוחים</b>.</p>
+<p><b>SCADA (VLAN 9 - 10.10.9.x)</b>: scada-plc-01, scada-hmi, <b>Win7-SCADA-TOOL ב-10.10.9.99 - Windows 7 ב-production!</b></p>
+
+<h3 style="color:var(--accent);">2. מפת הרשאות - 11 דגלים אדומים</h3>
+<ol>
+<li><b>test ב-Domain Admins</b> - חשבון בדיקה ב-DA שנה+ בלי שימוש. מחיקה מיידית.</li>
+<li><b>john.admin ב-DA + EA</b> - דורמנטי שנתיים. ב-22.12 בלילה (03:17) התבצע 40 ניסיונות כניסה מגרמניה (85.214.11.202) - אחריהם 3 הצלחות. <b>החשבון נפרץ</b>. יש לנעול מיידית ולהתחיל IR.</li>
+<li><b>george.helpdesk ב-Domain Admins</b> - אסור. helpdesk נותן password reset, לא צריך DA.</li>
+<li><b>alice.cto ב-DA</b> - CTO לא צריך DA יומיומי. צריך PAM.</li>
+<li><b>svc_backup ב-DA</b> - Veeam/TrueNAS לא צריך DA. מספיק Backup Operators + הרשאות ממוקדות.</li>
+<li><b>svc_jenkins ב-DA</b> - אסון. Jenkins זה CI/CD שמורץ עליו קוד של developers. אם Log4Shell/RCE ב-Jenkins = Full Domain. יש להוריד ל-least privilege per-job.</li>
+<li><b>Domain Users ב-SCADA-Operators</b> - כל משתמש בארגון יכול לגשת ל-SCADA! קטסטרופה.</li>
+<li><b>marketing.team ב-SharePoint-Finance</b> - דליפת מידע פיננסי לשיווק. צריך לשחזר כוונה.</li>
+<li><b>ken.contractor ב-Server Operators</b> - קבלן יכול לכבות שרתים. אסור.</li>
+<li><b>charlie.cfo בלי MFA</b> - CFO עם גישה ל-SharePoint של Finance, בלי MFA. פרצה ישירה.</li>
+<li><b>Administrator built-in מתחבר ב-RDP מ-203.0.113.99 (IP ציבורי)</b> ב-22.12. איך? דרך ה-GlobalProtect VPN או שחשיפת management port בחוץ. חייב לאמת.</li>
+</ol>
+
+<h3 style="color:var(--accent);">3. מפת תעבורה - 8 חיבורים חשודים</h3>
+<ul>
+<li><b>10.10.5.200 (Raspberry Pi) ↔ 185.228.168.169 port 1883 MQTT</b> - MQTT החוצה לכתובת זרה. shadow IT שולח נתונים החוצה.</li>
+<li><b>10.10.9.99 ↔ 45.76.17.88 port 443</b> - Windows 7 שמחובר לכתובת ב-Vultr (hosting מהיר ואנונימי). 130KB upload מ-SCADA host. <b>סביר להניח C2</b>.</li>
+<li><b>10.10.9.99 DNS queries ל-*.ddns.net עם שמות אקראיים</b> - חתימת DGA (Domain Generation Algorithm) קלאסית. התוקף מחלץ.</li>
+<li><b>jenkins ↔ sql-prod port 1433</b> - CI/CD שמריץ queries על production. אסור ללא פיקוח.</li>
+<li><b>jenkins ↔ web-prod SSH</b> - deployment ישיר ל-production. סביר, אבל צריך audit trail.</li>
+<li><b>Admin credentials נכנסים מ-203.0.113.99</b> - בחן האם זה הסניף הרחוק של Acme או התוקף שמשתמש ב-VPN.</li>
+<li><b>Legacy-ftp קבלת חיבורים מכל ה-Corp VLAN</b> (רול 14) - credentials ב-clear text עוברים ברשת.</li>
+<li><b>SCADA-HMI ← → Corp על RDP</b> (רול 13) - מפעיל SCADA מתחבר מה-Corp. החיבור ההפוך פתוח גם.</li>
+</ul>
+
+<h3 style="color:var(--accent);">4. 15 הממצאים המרכזיים (ממוינים לפי חומרה)</h3>
+<table style="border-collapse:collapse;width:100%;font-size:12px;">
+<tr style="background:var(--brief-bg);"><th>#</th><th>ממצא</th><th>מקור</th><th>חומרה</th><th>תיקון</th></tr>
+<tr><td>1</td><td>john.admin נפרץ ממתקפת brute force מגרמניה - התחברות הצליחה</td><td>jump log</td><td>קריטי</td><td>לאפס DA passwords, לנעול john.admin, להפעיל IR</td></tr>
+<tr><td>2</td><td>svc_jenkins ו-svc_backup ב-Domain Admins</td><td>AD users</td><td>קריטי</td><td>להוריד הרשאות - svc_backup ל-Backup Operators, svc_jenkins לפרמיסיונים ספציפיים</td></tr>
+<tr><td>3</td><td>Windows 7 פעיל (10.10.9.99) עם C2 חי ל-45.76.17.88 ו-DGA</td><td>nmap + tshark</td><td>קריטי</td><td>בידוד מיידי, זיכוך, החלפה</td></tr>
+<tr><td>4</td><td>Rule 11 Admin → any any</td><td>firewall</td><td>קריטי</td><td>לפצל ל-rules ממוקדות</td></tr>
+<tr><td>5</td><td>Domain Users ב-SCADA-Operators</td><td>AD groups</td><td>קריטי</td><td>להוציא Domain Users, להוסיף משתמשים ספציפיים</td></tr>
+<tr><td>6</td><td>Raspberry Pi ב-10.10.5.200 שולח MQTT החוצה</td><td>DHCP + tshark</td><td>גבוה</td><td>לבודד, לחקור בעלים, לקבוע מדיניות shadow IT</td></tr>
+<tr><td>7</td><td>נתב Linksys ב-Admin VLAN (10.10.7.200)</td><td>nmap + DHCP</td><td>גבוה</td><td>הסרה מיידית. מישהו חיבר ציוד ביתי ל-Admin</td></tr>
+<tr><td>8</td><td>vpn-gw management port 4443 חשוף לאינטרנט</td><td>nmap + firewall</td><td>גבוה</td><td>Rule 3 - חייב להצטמצם ל-IP המנהלים בלבד</td></tr>
+<tr><td>9</td><td>legacy-ftp (Win2008 R2 EoL) פתוח לכל הרשת</td><td>nmap + DHCP + firewall</td><td>גבוה</td><td>מיגרציה למחליף, הסרה</td></tr>
+<tr><td>10</td><td>Rule 13: SCADA-HMI → Corp RDP</td><td>firewall</td><td>גבוה</td><td>הסרה. SCADA לא צריכה לצאת ל-Corp</td></tr>
+<tr><td>11</td><td>test / george.helpdesk / john.admin ב-Domain Admins</td><td>AD</td><td>גבוה</td><td>סקירה חצי-שנתית של DA, כולל הסרת אלה</td></tr>
+<tr><td>12</td><td>Jenkins מגיע לפרודקשן SQL+SSH (rules 9, 10)</td><td>firewall + tshark</td><td>בינוני</td><td>Deployment agent נפרד עם הרשאות מצומצמות</td></tr>
+<tr><td>13</td><td>esxi-04 מארח גם SCADA גם DMZ VMs</td><td>CMDB</td><td>בינוני</td><td>הפרדת hosts פיזית לפי זון</td></tr>
+<tr><td>14</td><td>charlie.cfo בלי MFA</td><td>AD users</td><td>בינוני</td><td>כפיית MFA על כל SharePoint-Admins/Finance</td></tr>
+<tr><td>15</td><td>FS01 חולק 2 shares אנונימיים</td><td>nmap</td><td>בינוני</td><td>סקירה - איזה מידע שם, אם ציבורי OK; אחרת סגירה</td></tr>
+</table>
+
+<h3 style="color:var(--accent);">5. נתיב תקיפה מלא</h3>
+<p>תוקף מבחוץ, בלי credentials פנימיים:</p>
+<ol>
+<li><b>Recon</b>: תעבורה ציבורית ל-vpn-ext.acme.local (203.0.113.45). שאלתה האם portal חשוף. גיליתי מגוף DNS ציבורי של acme.com שיש VPN עם GlobalProtect.</li>
+<li><b>Initial foothold</b>: שתי אפשרויות. אפשרות א - Palo Alto management (4443 שחשוף - rule 3) עם CVE לא מתוקנת. אפשרות ב - brute force RDP ל-vpn-ext במהלך הלילה. ב-22.12 03:17 ראינו הצלחה על john.admin מכתובת IP זרה - סימן שאפשרות ב התממשה.</li>
+<li><b>Credential theft</b>: עם john.admin (Domain Admin!) התוקף מגיע ישירות לכל שרת. הוא לא חוצה אפילו דרך jump box - DA מאפשר SMB על DC.</li>
+<li><b>Lateral</b>: מ-DA ל-DCs (dc01, dc02). משם DCSync - חילוץ hash של krbtgt. עם זה הוא מייצר Golden Ticket - אין דרך לבטל בלי לאפס את krbtgt פעמיים.</li>
+<li><b>Data access</b>: עם Golden Ticket יש לו כל שירות. הוא ניגש ל-fs01 (shares אנונימיים + הכל), sql-prod, sharepoint-finance.</li>
+<li><b>Persistence 1</b>: סורק עם Jenkins (שגם לו DA). Jenkins = CI/CD, שחי בתוך הרשת, לא מעורר חשד. מריץ קוד זדוני כחלק מ-build artifact.</li>
+<li><b>Persistence 2</b>: Windows 7 ב-10.10.9.99 שכבר מראה C2 חי - סימן שהתוקף כבר שם. סביר שהוא ממתין במצב latent.</li>
+<li><b>Impact potential</b>: מהתוקף יש גישה ל-SCADA (Domain Users ב-SCADA-Operators + rules שלא חוסמים - esxi-04 אפילו חולק host). פוטנציאל פגיעה בייצור. SCADA-PLC שולט על קו ייצור של Acme.</li>
+</ol>
+<p><b>זמן מהחדירה הראשונה לפריצה מלאה</b>: כמה שעות. הדגל האדום הוא שה-sysadmins לא זיהו את ה-40 ניסיונות ה-failed על john.admin ב-03:17 - חסרה התראת 'brute force attempt on admin'.</p>
+
+<h3 style="color:var(--accent);">6. סיכום מנהלים (לדירקטור)</h3>
+<p style="background:var(--brief-bg);padding:12px;border-radius:8px;">
+<b>הסקירה חשפה שלוש חולשות קריטיות שדורשות פעולה מיידית תוך 72 שעות.</b> ראשית, חשבון admin דורמנטי (john.admin) נפרץ בהצלחה במתקפה מגרמניה בלילה שבין 21 ל-22 בחודש; לחשבון הרשאות Domain Admin, ולכן כל שרתי הארגון נמצאים תחת חשיפה פוטנציאלית. שנית, שני חשבונות שירות (svc_jenkins ו-svc_backup) מופעלים עם הרשאות Domain Admin, מה שמהווה נתיב 'קפיצה מהירה' מכל פריצה לשרת CI/CD או Backup לשליטה מלאה בדומיין. שלישית, מכונת Windows 7 בסביבת ה-SCADA מראה תעבורת Command-and-Control פעילה החוצה - סימן לשרשרת תקיפה שכבר החלה. בנוסף לאלה, נמצאו עוד 12 ממצאים ברמות שונות, בהם קונפיגורציות firewall שמאפשרות גישה לא מבוקרת מ-Dev ל-Production, קבוצת 'Domain Users' שחברה ב-SCADA-Operators, ושימוש בציוד תקשורת ביתי בתוך רשת ה-Administration. ההמלצה: הקפאת חשבונות john.admin ו-test, איפוס DA passwords כפול (בעקבות חשש Golden Ticket), ניתוק פיזי של Windows 7 מה-SCADA, ופתיחה בלוחמת תגובה ליתר הממצאים.
+</p>
+</div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>בתרגיל הבא (דומה) יינתן לך לוג שבו חשבון admin מופיע עם הצלחת כניסה מכתובת זרה בלילה. איזה פעולה היא <b>הראשונה</b> בסדר הנכון?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> לחסום את כתובת ה-IP ב-firewall</div><div style="margin:4px 0;"><b>ב.</b> לנעול את החשבון שהוכרח (disable) ולאפס את ה-password</div><div style="margin:4px 0;"><b>ג.</b> לכתוב דוח ל-CISO</div><div style="margin:4px 0;"><b>ד.</b> להתקשר ל-ISP של התוקף</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> לא ראשון. אם התוקף כבר בפנים, החסימה לא עוזרת (יש לו session קיים). היא פעולה שלישית-רביעית.</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. ראשון כי זה מעצור מיידי לשימוש נוסף. אחרי זה מגיעים התחקיר והבידוד.</p><p style="margin:4px 0;"><b>❌ ג:</b> חשוב אבל לא ראשון. CISO רוצה לדעת מה עשית, לא רק מה קרה.</p><p style="margin:4px 0;"><b>❌ ד:</b> לא מעשי. ISP בחו&quot;ל לא יעזור בעשר דקות הקרובות.</p></div></details></div><div class="box viz"><div class="box-title">🔗 מקורות וסרטונים</div><ul style="margin:6px 0;padding-inline-start:20px;"><li><a href="https://www.sans.org/posters/hunt-evil/" target="_blank" rel="noopener">SANS Hunt Evil poster - מתי להתחיל IR</a></li><li><a href="https://www.mandiant.com/resources/reports/apt1-exposing-one-chinas-cyber-espionage-units" target="_blank" rel="noopener">Mandiant APT1 report - איך תקיפה אמיתית נראית</a></li><li><a href="https://bloodhoundenterprise.io/" target="_blank" rel="noopener">BloodHound Enterprise - למיפוי AD paths כמו שתוקף יראה</a></li><li><a href="https://mitre-attack.github.io/attack-navigator/" target="_blank" rel="noopener">MITRE ATT&amp;CK Navigator - לכיוון מיפוי החולשות</a></li><li><a href="https://krebsonsecurity.com/" target="_blank" rel="noopener">Krebs on Security - סיפורי תקיפה מהעולם</a></li></ul></div></section>
+<section class="slide" data-idx="11" data-layer="4" id="s11"><div class="layer-context"><span class="layer-name">ניתוח תעבורה עם Wireshark</span> · ערך 1 מתוך 3</div><div class="entry-head"><h2>זיהוי SYN scan מפלט tshark</h2><span class="en-name">SYN scan from tshark output</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>SYN scan (nmap -sS) שולח חבילת SYN לכל פורט ורואה מה חוזר. התבנית: הרבה SYN לפורטים שונים, מעט או אפס ACK ביחס להיקף. פה דוגמה אמיתית מ-tcp_syn_scan.pcap של פרויקט NetSec.</div></div><div class="box ml"><div class="box-title">🌐 המסתכל בפלט</div><div><p>פלט אמיתי מ-<code>tshark -r tcp_syn_scan.pcap -T fields -e frame.time_epoch -e ip.src -e ip.dst -e tcp.dstport -e tcp.flags</code> (30 שורות ראשונות):</p><pre class="code-block"><code class="code">1.001  192.168.1.10  192.168.1.1  21    0x02
+1.001  192.168.1.10  192.168.1.1  22    0x02
+1.001  192.168.1.10  192.168.1.1  23    0x02
+1.001  192.168.1.10  192.168.1.1  25    0x02
+1.001  192.168.1.10  192.168.1.1  53    0x02
+1.001  192.168.1.10  192.168.1.1  80    0x02
+1.001  192.168.1.10  192.168.1.1  110   0x02
+1.001  192.168.1.10  192.168.1.1  135   0x02
+1.001  192.168.1.10  192.168.1.1  139   0x02
+1.001  192.168.1.10  192.168.1.1  143   0x02
+1.001  192.168.1.10  192.168.1.1  443   0x02
+1.001  192.168.1.10  192.168.1.1  445   0x02
+1.001  192.168.1.10  192.168.1.1  993   0x02
+1.001  192.168.1.10  192.168.1.1  995   0x02
+1.002  192.168.1.1   192.168.1.10 80    0x12
+1.002  192.168.1.10  192.168.1.1  80    0x04
+1.002  192.168.1.1   192.168.1.10 22    0x14
+...</code></pre><p><b>איך קוראים את זה:</b></p><div style="overflow-x:auto;margin:10px 0;"><table style="border-collapse:collapse;width:100%;font-size:13px;direction:rtl;"><thead style="background:var(--brief-bg);"><tr><th>Flag (hex)</th><th>משמעות</th><th>מה זה אומר</th></tr></thead><tbody><tr><td>0x02</td><td>SYN</td><td>ניסיון פתיחת חיבור - התחלת TCP handshake</td></tr><tr><td>0x12</td><td>SYN+ACK</td><td>השרת אישר - הפורט פתוח, מוכן לקבל חיבור</td></tr><tr><td>0x14</td><td>RST+ACK</td><td>השרת דחה - הפורט סגור או מוסתר</td></tr><tr><td>0x04</td><td>RST</td><td>התוקף סגר מיידית - חתימת SYN scan (stealth)</td></tr></tbody></table></div><p><b>החתימה כאן</b>: 14 SYN מ-192.168.1.10 בשנייה אחת ל-14 פורטים שונים של .1, שרת עונה SYN-ACK רק על 80, התוקף סוגר מיידית עם RST. זה בדיוק nmap -sS.</p></div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>ראית את התבנית הזאת. ה-ground truth של NetSec אומר שזה tcp_syn_scan. מה <b>לא</b> בהכרח נכון עליה?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> סורק מקבל SYN-ACK רק לפורטים פתוחים</div><div style="margin:4px 0;"><b>ב.</b> הסורק הוא 192.168.1.10</div><div style="margin:4px 0;"><b>ג.</b> המטרה היא כלי לזיהוי שרתים - בטוח malicious</div><div style="margin:4px 0;"><b>ד.</b> הפורט 80 פתוח על 192.168.1.1</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ג</b></p><p style="margin:4px 0;"><b>❌ א:</b> זה כן נכון - SYN-ACK = פורט פתוח.</p><p style="margin:4px 0;"><b>❌ ב:</b> זה נכון - הוא ה-source של כל ה-SYN.</p><p style="margin:4px 0;"><b>✅ ג:</b> לא בהכרח! SYN scan הוא גם כלי של pen testers, מערכות discovery לגיטימיות (nmap monitoring), ו-vulnerability scanners מאושרים כמו Nessus/Qualys. החתימה זהה, ההקשר הוא זה שמכריע.</p><p style="margin:4px 0;"><b>❌ ד:</b> זה נכון - הוא היחיד שקיבל SYN-ACK בדוגמה.</p></div></details></div></section>
+<section class="slide" data-idx="12" data-layer="4" id="s12"><div class="layer-context"><span class="layer-name">ניתוח תעבורה עם Wireshark</span> · ערך 2 מתוך 3</div><div class="entry-head"><h2>זיהוי ARP spoof מנתונים</h2><span class="en-name">Spotting ARP spoofing</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>ARP spoofing (MITM) הוא התקפה שבה תוקף שולח ARP replies שגויים כדי לגרום לקורבנות לחשוב שהוא ה-gateway. הסימן הקלאסי: אותו IP מוכרז על ידי שני MACים שונים. דוגמה מ-arpspoof.pcap של NetSec.</div></div><div class="box ml"><div class="box-title">🌐 סימני ARP spoof</div><div><p>פלט חלקי מ-NetSec engine על arpspoof.pcap:</p><pre class="code-block"><code class="code">signal: arp_ip_multi_mac
+device: 192.168.1.1
+peer: 08:00:27:2d:f8:5a; 08:00:27:5e:01:7c
+count: 38
+severity: high
+technique: T1557.002
+detail: IP 192.168.1.1 claimed by 2 MACs + gratuitous reply signature</code></pre><p><b>איך לפענח:</b></p><ul><li><b>אותו IP, שני MACים</b> = חתימת MITM. או ש-192.168.1.1 הוא 08:00:27:2d:f8:5a, או שהוא 08:00:27:5e:01:7c - שניהם ביחד בלתי אפשרי.</li><li><b>gratuitous reply</b> = התוקף שולח ARP replies בלי שמישהו שאל. זו 'הכרזה' שמנסה להחליף את המידע בטבלאות ARP של אחרים.</li><li><b>technique T1557.002</b> = מיפוי ל-MITRE ATT&amp;CK (Adversary-in-the-Middle: ARP Cache Poisoning).</li><li><b>count 38</b> = 38 חבילות בפרק הזמן של ה-capture. ב-ARP spoof אמיתי מצפים לעשרות.</li></ul></div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>קיבלת dump של טבלת ARP ממחשב בארגון. אתה רואה ש-192.168.0.1 מופיע עם MAC AA:BB:CC:11:22:33. יום אחר כך, עשית שוב ARP table dump והמיפוי השתנה ל-DD:EE:FF:44:55:66. מה האפשרויות?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> בהכרח ARP spoof</div><div style="margin:4px 0;"><b>ב.</b> בהכרח החלפת router</div><div style="margin:4px 0;"><b>ג.</b> אפשרויות כמה: החלפת router, fail-over, או ARP spoof - דרוש אימות ע״י בדיקה בזמן אמת</div><div style="margin:4px 0;"><b>ד.</b> לא בעיה - ARP cache מתעדכן טבעית</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ג</b></p><p style="margin:4px 0;"><b>❌ א:</b> &#x27;בהכרח&#x27; חזק מדי. אפשרויות נוספות: החלפת ה-router (פעולה לגיטימית), fail-over, כרטיס רשת שהתחלף בשרת.</p><p style="margin:4px 0;"><b>❌ ב:</b> זו אפשרות אבל לא היחידה.</p><p style="margin:4px 0;"><b>✅ ג:</b> נכון. ממצא אחד לא מכריע. לאימות: תסתכל ב-DHCP log (אם ה-MAC החדש הוא לגיטימי של router), תבדוק ב-DNS (עדכן עצמו?), תסרוק עם nmap את ה-MAC החדש (אם לא router - חשד). זה בדיוק &#x27;ולידציה&#x27; מהפרק הראשון.</p><p style="margin:4px 0;"><b>❌ ד:</b> שינוי MAC של gateway הוא לא &#x27;טבעי&#x27;. gateway בד״כ יציב לחודשים.</p></div></details></div></section>
+<section class="slide" data-idx="13" data-layer="4" id="s13"><div class="layer-context"><span class="layer-name">ניתוח תעבורה עם Wireshark</span> · ערך 3 מתוך 3</div><div class="entry-head"><h2>זיהוי DNS amplification</h2><span class="en-name">DNS amplification</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>DNS amplification הוא DDoS שבו התוקף שולח בקשות DNS קטנות עם spoofed source = הקורבן, ו-DNS server מחזיר תשובה גדולה יותר - לקורבן. הסימן: הרבה תשובות DNS שהיעד שלהן זהה, מ-DNS servers ציבוריים, כאשר הקורבן לא שלח בקשות.</div></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">קיבלת מהפרויקט NetSec את הפלט על dns_amp.pcap - מה הסיווג ולמה?
+
+<pre class="code-block"><code class="code">rule: amp_alerts fired on 192.168.1.1 (role: suspected victim)
+responses: 271
+mean_size: 207.7 bytes
+reflector_ips: 212.8.51.69, 212.8.51.71, 212.8.50.179,
+               212.8.51.72, 212.8.51.99, 146.120.160.133,
+               212.8.51.140, 212.8.50.158
+expect: amp_rule=true, aggregate_flood=false</code></pre><b>מה אתה מסיק? רשום את החקירה המלאה.</b></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><ol><li><b>192.168.1.1 הוא קורבן, לא תוקף</b> - 271 תשובות DNS נכנסות אליו, כולן מ-DNS servers שונים (DNS public resolvers). אין לו סיבה טבעית לקבל כל כך הרבה תשובות.</li><li><b>8 reflectors</b> - 212.8.51.x ו-212.8.50.x. אלה servers של ISP חיצוני. סביר להניח שהתוקף שלח להם בקשות עם source spoofed = 192.168.1.1.</li><li><b>mean_size 207 bytes</b> - תשובה טיפוסית של DNS היא 50-100 bytes. 207 מרמז שהתוקף שאל על רשומה גדולה (ANY, DNSSEC) כדי להגדיל את ה-amplification factor.</li><li><b>לא aggregate_flood</b> - לא עשרות אלפי packets לשנייה. זו תקיפה 'עדינה', אולי בדיקה ראשונית של ה-vector.</li><li><b>הפעולה שאני מציע</b>: (1) לאמת ש-192.168.1.1 הוא באמת קורבן ולא תוקף (לבדוק ingress vs egress). (2) ליצור קשר עם ISP - ה-reflectors שלו צריכים להפסיק לענות ל-spoofed source. (3) לבחון אם ה-firewall של הארגון חוסם DNS responses לא-חצויים.</li><li><b>מה חסר</b>: לא רואים אם היה impact (שירות שנפל, bandwidth maxed). לאימות דרוש לוג של השירותים ב-192.168.1.1 לאותו זמן.</li></ol></div></details></div><div class="box viz"><div class="box-title">🔗 מקורות וסרטונים</div><ul style="margin:6px 0;padding-inline-start:20px;"><li><a href="https://www.cisa.gov/news-events/alerts/2013/03/29/dns-amplification-attacks" target="_blank" rel="noopener">US-CERT: DNS Amplification Attacks (TA13-088A)</a></li><li><a href="https://www.cloudflare.com/learning/ddos/dns-amplification-ddos-attack/" target="_blank" rel="noopener">Cloudflare Learning: DNS amplification DDoS</a></li><li><a href="https://wiki.wireshark.org/SampleCaptures" target="_blank" rel="noopener">Wireshark samples (learn by inspection)</a></li><li><a href="https://www.youtube.com/watch?v=lb1Dw0elw0Q" target="_blank" rel="noopener">YouTube - David Bombal: Wireshark for beginners (full series)</a></li></ul></div></section>
+<section class="slide" data-idx="14" data-layer="5" id="s14"><div class="layer-context"><span class="layer-name">זיהוי רכיבים ברשת</span> · ערך 1 מתוך 2</div><div class="entry-head"><h2>זיהוי מערכת הפעלה מ-TTL</h2><span class="en-name">OS fingerprinting from TTL</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>לא צריך לעשות nmap -O כבד. TTL של חבילה שחזרה אליך מגלה עולם.</div></div><div class="box ml"><div class="box-title">🌐 טבלת TTL לפי OS</div><div><div style="overflow-x:auto;margin:10px 0;"><table style="border-collapse:collapse;width:100%;font-size:13px;direction:rtl;"><thead style="background:var(--brief-bg);"><tr><th>OS / התקן</th><th>TTL ברירת מחדל</th></tr></thead><tbody><tr><td>Windows (כל גרסה מודרנית)</td><td>128</td></tr><tr><td>Linux (רוב הדיסטרים)</td><td>64</td></tr><tr><td>macOS, iOS</td><td>64</td></tr><tr><td>Cisco IOS (routers, switches)</td><td>255</td></tr><tr><td>Mikrotik RouterOS</td><td>64 או 128 (תלוי בגרסה)</td></tr><tr><td>FreeBSD, OpenBSD</td><td>64</td></tr><tr><td>Printers (HP, Canon)</td><td>64 או 60</td></tr><tr><td>Legacy Windows (XP, 2003)</td><td>128 (אבל פורטים אחרים בד״כ ישנים)</td></tr></tbody></table></div><p><b>החשבון:</b> TTL מופחת ב-1 בכל router. אם קיבלת חבילה עם TTL=120 - המקור שלח עם 128, ובדרך עברו 8 routers. זה גם מגלה מרחק!</p></div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>ping לכתובת מסוימת מחזיר תשובה עם TTL=57. מה אתה מסיק?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> זה Windows</div><div style="margin:4px 0;"><b>ב.</b> זה Linux, המרחק הוא 7 hops</div><div style="margin:4px 0;"><b>ג.</b> זה Cisco IOS, המרחק 198 hops</div><div style="margin:4px 0;"><b>ד.</b> זה Windows, המרחק 71 hops</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> TTL התחלתי של Windows הוא 128. 128-57 = 71 hops - בלתי סביר ברשת פנימית.</p><p style="margin:4px 0;"><b>✅ ב:</b> Linux TTL התחלתי = 64. 64 - 57 = 7 hops. נכון.</p><p style="margin:4px 0;"><b>❌ ג:</b> Cisco IOS מתחיל ב-255. 255-57 = 198 hops. 198 hops זה בלתי אפשרי באינטרנט - הכי רחוק זה ~30.</p><p style="margin:4px 0;"><b>❌ ד:</b> 71 hops בלתי סביר. בדרך לאתר רחוק באינטרנט עוברים 10-25 hops.</p></div></details></div></section>
+<section class="slide" data-idx="15" data-layer="5" id="s15"><div class="layer-context"><span class="layer-name">זיהוי רכיבים ברשת</span> · ערך 2 מתוך 2</div><div class="entry-head"><h2>זיהוי מדפסת/IoT מ-PCAP</h2><span class="en-name">Identifying printers and IoT from PCAP</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>מדפסות, מצלמות IP, IoT devices מדברות בדפוסים מאוד מזוהים. אפילו בלי לראות Hostname אפשר לזהות.</div></div><div class="box ml"><div class="box-title">🌐 סימני זיהוי מרכזיים</div><div><div style="overflow-x:auto;margin:10px 0;"><table style="border-collapse:collapse;width:100%;font-size:13px;direction:rtl;"><thead style="background:var(--brief-bg);"><tr><th>סוג התקן</th><th>דפוס רשת מזהה</th></tr></thead><tbody><tr><td>מדפסת רשת (HP, Brother)</td><td>mDNS announcement (UDP/5353), SNMP (UDP/161), LPD (TCP/515), IPP (TCP/631)</td></tr><tr><td>מצלמת IP</td><td>RTSP (TCP/554), ONVIF discovery (UDP/3702), HTTP admin (80/8080)</td></tr><tr><td>Smart TV / Chromecast</td><td>SSDP (UDP/1900), mDNS airplay, Google Cast ports</td></tr><tr><td>IoT (smart plug, light)</td><td>MQTT (TCP/1883/8883), HTTP calls to fixed cloud endpoints</td></tr><tr><td>VoIP phone</td><td>SIP (UDP/5060), RTP (UDP/16384+ שנגזר)</td></tr><tr><td>Access Point</td><td>CAPWAP (UDP/5246+5247 - תקשורת לקונטרולר)</td></tr></tbody></table></div><p><b>הטיפ:</b> בד״כ רק עליית ההתקן לרשת מגלה - הוא שולח mDNS/SSDP/DHCP עם שם יצרן ב-vendor options. 2 דקות לוג DHCP מחשוף 80% מהמלאי.</p></div></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">לוג DHCP מחברה קטנה. זהה כל מכשיר, תפקידו, וסיכונים.
+
+<pre class="code-block"><code class="code">2026-12-22 08:15:01  DHCPACK  192.168.1.101  B8:27:EB:01:02:03  hostname=raspberrypi
+2026-12-22 08:15:05  DHCPACK  192.168.1.102  48:0F:CF:AB:CD:EF  hostname=HPB5A1C2
+2026-12-22 08:15:12  DHCPACK  192.168.1.103  00:1F:F3:11:22:33  hostname=iPad-Jenny
+2026-12-22 08:15:18  DHCPACK  192.168.1.104  AC:DE:48:00:11:22  hostname=iPhone
+2026-12-22 08:15:25  DHCPACK  192.168.1.105  00:0C:29:33:44:55  hostname=win-sv-01
+2026-12-22 08:15:30  DHCPACK  192.168.1.106  00:0C:29:33:44:56  hostname=win-sv-02
+2026-12-22 08:15:45  DHCPACK  192.168.1.107  00:16:3E:77:88:99  hostname=debian-vm
+2026-12-22 08:16:00  DHCPACK  192.168.1.108  DC:A6:32:01:23:45  hostname=raspberrypi-2
+2026-12-22 08:16:10  DHCPACK  192.168.1.109  4C:EB:BD:AA:BB:CC  hostname=ESP_FFEE11
+2026-12-22 08:16:30  DHCPACK  192.168.1.110  00:50:F2:11:22:33  (no hostname)</code></pre><b>בנה טבלת inventory עם עמודות: IP, MAC, Vendor (OUI), סוג התקן, סיכון.</b></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><div style="overflow-x:auto;margin:10px 0;"><table style="border-collapse:collapse;width:100%;font-size:13px;direction:rtl;"><thead style="background:var(--brief-bg);"><tr><th>IP</th><th>Vendor (OUI)</th><th>סוג התקן (זיהוי)</th><th>סיכון</th></tr></thead><tbody><tr><td>101</td><td>Raspberry Pi Foundation (B8:27:EB)</td><td>Pi - הגיוני אם יש project. חשד אם shadow IT</td><td>בינוני - Pi נגישים לפריצה, לעיתים עם ברירת מחדל admin/admin</td></tr><tr><td>102</td><td>Hewlett Packard (48:0F:CF)</td><td>מדפסת HP (HPB5A1C2 = דפוס hostname טיפוסי)</td><td>בינוני - מדפסות עם firmware ישן נפוץ פרוץ</td></tr><tr><td>103-104</td><td>Apple + personal devices</td><td>BYOD - iPad/iPhone</td><td>גבוה אם ב-VLAN עם שרתים. דורש הפרדה</td></tr><tr><td>105-106</td><td>VMware (00:0C:29)</td><td>שני windows servers וירטואליים</td><td>נמוך אם מנוהל כמו שצריך</td></tr><tr><td>107</td><td>Xensource (00:16:3E)</td><td>Xen hypervisor VM</td><td>נמוך - אבל חשוב לזהות - אולי cluster שונה מ-VMware</td></tr><tr><td>108</td><td>Raspberry Pi 4 (DC:A6:32)</td><td>Pi נוסף - 2 Pi בארגון קטן? דגל אדום לshadow IT</td><td>גבוה - בלי מדיניות לנקרא</td></tr><tr><td>109</td><td>Espressif (4C:EB:BD)</td><td>ESP32/ESP8266 - WiFi chip של IoT DIY</td><td>גבוה - IoT לא מנוהל יכול להיות כניסה</td></tr><tr><td>110</td><td>Broadcom (00:50:F2)</td><td>אין hostname, Broadcom יכול להיות access point / networking device</td><td>גבוה - אלמוני בלי hostname = להעמיק. סריקת פורטים ראשונית</td></tr></tbody></table></div><p><b>המסקנה הקריטית</b>: בארגון של 10 מכשירים, 5 מהם לא מנוהלים (2 Pi, iPad, iPhone, ESP, unknown). זו בעיה של governance. בד״כ במבחן מצפים שתזהה את זה - לא רק את התפקיד.</p></div></details></div></section>
+<section class="slide" data-idx="16" data-layer="6" id="s16"><div class="layer-context"><span class="layer-name">זהויות, הרשאות ו-AD</span> · ערך 1 מתוך 3</div><div class="entry-head"><h2>הבנת מבנה AD - Users, Groups, OUs</h2><span class="en-name">AD structure basics</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>Active Directory בנוי היררכית: Forest > Domain > OU (Organizational Unit) > Users/Groups/Computers. כל מבחן יבחן אותך באופן יישומי - לא רק 'מה זה OU'. למד את ה-flow של גישה.</div></div><div class="box ml"><div class="box-title">🌐 מי יכול לגשת למה - שרשרת ה-permission</div><div><ol><li><b>Authentication</b> - האם המשתמש הוא מי שהוא טוען? (Kerberos/NTLM)</li><li><b>Authorization</b> - האם יש למשתמש הזה הרשאה לשירות הזה? (NTFS ACL, Share permissions, GPO, RBAC)</li><li><b>Effective permission</b> - החיתוך של כל הקבוצות שבהן הוא חבר, מינוס DENY. DENY גובר ALLOW.</li><li><b>Path</b> - איך הוא נכנס פיזית? ישר ברשת? דרך VPN? דרך jump box? כל שלב יכול להעיף חזרה.</li></ol><p><b>Rule of thumb:</b> במבחן אל תגיד 'יש לו גישה' - תגיד 'יש לו גישה אם הוא גם ב-group X, וגם ה-firewall בין VLAN A ל-B פתוח, וגם ה-NTFS מאפשר לקבוצה הזאת'. השרשרת היא התשובה.</p></div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>משתמש Alice חבר בקבוצות: Domain Users, Marketing, SharePoint-Readers. יש DENY על Marketing לקריאה של הספריה /HR/Secret. יש ALLOW על Domain Users לקריאה של אותה ספריה. Alice מנסה לקרוא את הקובץ. מה יקרה?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> תוכל לקרוא - ALLOW מנצח</div><div style="margin:4px 0;"><b>ב.</b> לא תוכל - DENY מנצח</div><div style="margin:4px 0;"><b>ג.</b> תלוי בסדר ה-ACE ב-ACL</div><div style="margin:4px 0;"><b>ד.</b> Kerberos יבקש אישור ידני</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> ב-NTFS/Windows: DENY תמיד מנצח ALLOW, גם אם DENY ברמת קבוצה ו-ALLOW ברמת user.</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. DENY גובר ALLOW גם אם מגיע מקבוצה שונה. זה כלל יסוד של Windows ACL.</p><p style="margin:4px 0;"><b>❌ ג:</b> בחלק ממערכות ACL אחרות (Linux POSIX) הסדר חשוב. ב-Windows NTFS - DENY גובר ללא קשר לסדר.</p><p style="margin:4px 0;"><b>❌ ד:</b> Kerberos לא מחליט על הרשאות - רק מאמת זהות.</p></div></details></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>חשבון שירות (Service Account) נקרא svc_backup, יש לו הרשאות Backup Operators בכל השרתים. איזה סיכון <b>עיקרי</b>?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> אין סיכון - זה חשבון הכרחי</div><div style="margin:4px 0;"><b>ב.</b> Backup Operators יכולים לקרוא כל קובץ (עוקף NTFS) - גניבת credentials מהחשבון הזה פותחת את כל השרתים</div><div style="margin:4px 0;"><b>ג.</b> הוא יכול לעשות backup גם באמצע היום</div><div style="margin:4px 0;"><b>ד.</b> השם &#x27;svc_&#x27; הוא לא standard</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> &#x27;אין סיכון&#x27; תמיד תשובה שגויה בבחינת security.</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. זה ה-killer. Backup Operators = זכות קריאה על כל file system, עוקף ACL רגיל. אם התוקף יש SPN או credentials של svc_backup = גישה לכל הדטה.</p><p style="margin:4px 0;"><b>❌ ג:</b> זה לא סיכון security אלא operational.</p><p style="margin:4px 0;"><b>❌ ד:</b> svc_ הוא בדיוק הסטנדרט המקובל.</p></div></details></div></section>
+<section class="slide" data-idx="17" data-layer="6" id="s17"><div class="layer-context"><span class="layer-name">זהויות, הרשאות ו-AD</span> · ערך 2 מתוך 3</div><div class="entry-head"><h2>זיהוי הרשאות יתר מ-dump</h2><span class="en-name">Finding over-privileged accounts</span></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">קיבלת dump של חברות ב-'Domain Admins'. מה הסיכון בכל שורה?
+
+<pre class="code-block"><code class="code">Group: Domain Admins
+Members:
+  - Administrator (built-in)
+  - admin.john@corp.local        (user, last logon 2 years ago)
+  - helpdesk.team (group containing 15 helpdesk users)
+  - svc_jenkins@corp.local       (service account for CI/CD)
+  - alice.cto@corp.local         (user, CTO)
+  - svc_backup@corp.local        (service account for Veeam)
+  - bob.sysadmin@corp.local      (user, sysadmin)</code></pre></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><ul><li><b>Administrator built-in</b>: נדרש להשאיר - אבל חובה סיסמה חזקה ו-audit logging. סיכון אם נגרש מחשבון רגיל ועובד.</li><li><b>admin.john</b> - לא התחבר שנתיים. <b>נטוש - חייב להסיר</b>. חשבון admin שלא בשימוש = פתח יפה לתוקף.</li><li><b>helpdesk.team (15 people)</b> - קטסטרופה. 15 אנשים עם Domain Admin = 15 נקודות כשל. Helpdesk לא צריך Domain Admin. סיכון קיצוני.</li><li><b>svc_jenkins</b> - CI/CD עם DA = אם Jenkins נפרץ (סופר-נפוץ, Log4Shell/exploits), התוקף יש full domain. חייב להפריד - Jenkins צריך הרשאות ממוקדות, לא DA.</li><li><b>alice.cto</b> - CTO לא אמור להיות DA ליום יום. צריך PAM (Privileged Access Management) - DA רק when needed, log everything.</li><li><b>svc_backup</b> - אותה סיבה כמו Jenkins. backup software לרוב לא צריך DA, מספיק Backup Operators + הרשאות ממוקדות.</li><li><b>bob.sysadmin</b> - סביר. אבל: 2 חשבונות מומלץ (bob.user + bob.admin), לא אחד.</li></ul><p><b>תקצר למסקנה אחת לבוחן:</b> 'מתוך 7 חברים ב-DA, 5 לא אמורים להיות שם. מספר ה-DA ב-corp בריא הוא 2-3, כולם אנושיים ייעודיים. ה-service accounts והcross-functional groups יוצרים מרחב תקיפה רחב ופתח למבצעי lateral movement'.</p></div></details></div></section>
+<section class="slide" data-idx="18" data-layer="6" id="s18"><div class="layer-context"><span class="layer-name">זהויות, הרשאות ו-AD</span> · ערך 3 מתוך 3</div><div class="entry-head"><h2>Kerberos בפועל - מה חשוב למבחן</h2><span class="en-name">Kerberos basics for the exam</span></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>Kerberoasting הוא התקפה שבה תוקף מבקש TGS (Ticket Granting Service) לחשבון service שאתה מאוחסן ב-SPN, ואחר כך מנסה לפענח את הכרטיס offline. למה זה עובד?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> AD חלש מטבעו</div><div style="margin:4px 0;"><b>ב.</b> TGS מוצפן עם hash של הסיסמה של חשבון השירות, כך שאם הסיסמה חלשה - אפשר לפענח offline</div><div style="margin:4px 0;"><b>ג.</b> SPN הוא פרוטוקול לא מוצפן</div><div style="margin:4px 0;"><b>ד.</b> Kerberos משתמש ב-DES בלבד</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> לא מדויק. AD יחסית חזק - אבל יש פרצות ספציפיות.</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. ברגע שיש לך TGS בידיים, אתה לא צריך לדבר עם ה-KDC שוב. hash-crack יכול לרוץ offline בלי alert. זו הסיבה שחשבונות שירות צריכים סיסמאות ארוכות ורנדומליות.</p><p style="margin:4px 0;"><b>❌ ג:</b> SPN הוא שם רישום, לא פרוטוקול.</p><p style="margin:4px 0;"><b>❌ ד:</b> Modern Kerberos תומך AES256. גם אז, סיסמה חלשה = פריצה.</p></div></details></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>מתי Kerberos <b>לא</b> ישמש (והמערכת תיפול חזרה ל-NTLM)?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> התחברות ל-IP במקום ל-hostname</div><div style="margin:4px 0;"><b>ב.</b> התחברות דרך VPN</div><div style="margin:4px 0;"><b>ג.</b> משתמש שונה מהרגיל</div><div style="margin:4px 0;"><b>ד.</b> השעה לא סונכרנה</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: א</b></p><p style="margin:4px 0;"><b>✅ א:</b> Kerberos דורש SPN, שמחייב resolve לשם DNS. התחברות ישירה ל-IP (לדוג׳ \\10.0.0.5\share) - אין SPN, אין Kerberos, חוזרים ל-NTLM שהוא חלש יותר. סיבה נפוצה ל-&#x27;Kerberos not available&#x27; בלוג.</p><p style="margin:4px 0;"><b>❌ ב:</b> VPN לא מפריע ל-Kerberos אם ה-DNS עובד דרכו.</p><p style="margin:4px 0;"><b>❌ ג:</b> לא רלוונטי - Kerberos עובד לכל user.</p><p style="margin:4px 0;"><b>❌ ד:</b> אם השעה סטתה ב-5+ דקות - Kerberos נכשל לגמרי, לא נופל ל-NTLM. זה שגיאה אחרת.</p></div></details></div><div class="box viz"><div class="box-title">🔗 מקורות וסרטונים</div><ul style="margin:6px 0;padding-inline-start:20px;"><li><a href="https://posts.specterops.io/" target="_blank" rel="noopener">Harmj0y&#x27;s Active Directory posts (בסיס סופר-מקצועי)</a></li><li><a href="https://bloodhoundenterprise.io/" target="_blank" rel="noopener">BloodHound - כלי לניתוח AD attack paths</a></li><li><a href="https://attack.mitre.org/tactics/TA0006/" target="_blank" rel="noopener">MITRE ATT&amp;CK - Credential Access tactics</a></li><li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview" target="_blank" rel="noopener">Microsoft Learn: Active Directory fundamentals</a></li></ul></div></section>
+<section class="slide" data-idx="19" data-layer="7" id="s19"><div class="layer-context"><span class="layer-name">וירטואליזציה (VMware, Hyper-V)</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>זיהוי VM מנתוני רשת</h2><span class="en-name">Spotting a VM from network data</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>ב-99% מהפעמים VM נחשף ב-OUI של כרטיס הרשת. חלק מה-OUIs השמורים:</div></div><div class="box ml"><div class="box-title">🌐 טבלת OUI של סביבות וירטואליות</div><div><div style="overflow-x:auto;margin:10px 0;"><table style="border-collapse:collapse;width:100%;font-size:13px;direction:rtl;"><thead style="background:var(--brief-bg);"><tr><th>OUI</th><th>סביבה</th></tr></thead><tbody><tr><td>00:50:56</td><td>VMware ESXi (default)</td></tr><tr><td>00:0C:29</td><td>VMware Workstation</td></tr><tr><td>00:05:69</td><td>VMware ESX</td></tr><tr><td>00:1C:14</td><td>VMware</td></tr><tr><td>00:16:3E</td><td>Xen (AWS EC2, Citrix)</td></tr><tr><td>00:15:5D</td><td>Microsoft Hyper-V</td></tr><tr><td>08:00:27</td><td>Oracle VirtualBox</td></tr><tr><td>52:54:00</td><td>QEMU/KVM</td></tr><tr><td>00:1D:D8</td><td>Microsoft (virtualization reserved)</td></tr><tr><td>00:03:FF</td><td>Microsoft virtualization</td></tr></tbody></table></div></div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>אתה רואה ברשת פנימית 15 מכשירים עם OUI 00:50:56 ו-2 עם OUI 00:1C:14. מה מהצרכים הבאים דחוף?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> לבדוק אם יש vCenter management network וכמה הוא מופרד</div><div style="margin:4px 0;"><b>ב.</b> לעדכן את ה-OUI table</div><div style="margin:4px 0;"><b>ג.</b> להחליף ל-Hyper-V</div><div style="margin:4px 0;"><b>ד.</b> להסיר את ה-VirtualBox</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: א</b></p><p style="margin:4px 0;"><b>✅ א:</b> נכון. 15+ VMs על VMware = סביר ESXi hosts. ה-management interface של ESXi (vmk0) הוא הכי קריטי - אם חשוף לרשת של ה-VMs, התפרצות של guest יכולה להוביל ל-host takeover ואז לכל ה-fleet.</p><p style="margin:4px 0;"><b>❌ ב:</b> זה cosmetic.</p><p style="margin:4px 0;"><b>❌ ג:</b> לא שאלה של אבטחה.</p><p style="margin:4px 0;"><b>❌ ד:</b> לא רואים VirtualBox בפלט.</p></div></details></div></section>
+<section class="slide" data-idx="20" data-layer="8" id="s20"><div class="layer-context"><span class="layer-name">אבטחת רשתות - חוקי firewall ומעבר ביניהם</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>קריאת ACL של firewall</h2><span class="en-name">Reading firewall ACL</span></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">להלן ACL של Cisco. זהה בעיות ואיזה traffic מתאפשר שלא היה צריך.
+
+<pre class="code-block"><code class="code">access-list 101 permit ip any any
+access-list 101 deny tcp 10.0.0.0 0.0.255.255 any eq 22
+access-list 101 permit tcp any any eq 443</code></pre></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>בעיות:</b></p><ol><li><b>'permit ip any any' בראש</b> - קטסטרופה. ACL נקרא מלמעלה-למטה, הכלל הראשון matching נבחר. כל תעבורה תעבור, כל השאר irrelevant.</li><li><b>DENY SSH ב-middle</b> - לעולם לא יפעל, הקודם כבר אישר הכל.</li><li><b>'permit 443' בסוף</b> - redundant, כבר אושר למעלה.</li><li><b>אין implicit DENY ברור</b> - ב-Cisco כן יש בסוף, אבל ה-permit any בראש מעקר אותו.</li><li><b>תיקון</b>: להפוך את הסדר - תחילה ה-DENY של SSH, אחר כך permit של פעולות ספציפיות (443, 80, DNS), ובסוף explicit deny ip any any + log.</li></ol></div></details></div></section>
+<section class="slide" data-idx="21" data-layer="9" id="s21"><div class="layer-context"><span class="layer-name">ניתוח איומים ונתיבי תקיפה</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>זיהוי Lateral Movement בנתוני AD</h2><span class="en-name">Spotting lateral movement</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>Lateral movement = תוקף שהגיע למכשיר אחד, מתפשט למכשירים נוספים. הסימנים הקלאסיים: חשבון אחד נכנס למכונות רבות בזמן קצר, SMB sessions חריגים, Scheduled Tasks שנוצרות ממכונה אחת על מכונה אחרת.</div></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">קיבלת לוג logon של AD. זהה שרשרת lateral movement.
+
+<pre class="code-block"><code class="code">time       user          source_ip       target_host     logon_type
+10:00:12   alice.admin   192.168.1.50    PC-ALICE        2 (interactive)
+10:05:30   alice.admin   192.168.1.50    PC-BOB          3 (network)
+10:06:12   alice.admin   192.168.1.50    PC-CHARLIE      3 (network)
+10:06:45   alice.admin   192.168.1.50    PC-DAVID        3 (network)
+10:07:03   alice.admin   192.168.1.50    PC-EMILY        3 (network)
+10:08:00   alice.admin   192.168.1.51    SRV-FILES       3 (network)
+10:08:30   alice.admin   192.168.1.51    SRV-DB          10 (RemoteInteractive)
+10:09:00   svc_backup    192.168.1.51    SRV-DC01        3 (network)
+10:09:15   svc_backup    192.168.1.51    SRV-DC02        3 (network)</code></pre><b>מה אתה מזהה?</b></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><ol><li><b>alice.admin - 10:00 עובדת רגילה</b>: נכנסה ל-PC-ALICE (זה המחשב שלה).</li><li><b>10:05-10:07 חריגה</b>: 'alice' נכנסת ל-5 PCs אחרים בזמן קצר (BOB, CHARLIE, DAVID, EMILY). סוג logon type 3 (network - מרחוק). user admin בד״כ לא עושה את זה.</li><li><b>10:08 שינוי source</b>: אותה alice כעת מגיעה מ-192.168.1.51 (לא PC-ALICE!). או שהתחברה מרחוק, או שמישהו גנב credentials.</li><li><b>10:08:30 escalation</b>: logon type 10 (RemoteInteractive = RDP) לשרת DB. RDP בד״כ לפעולות שדורשות GUI - חקירה או הזזת data.</li><li><b>10:09 החלפת credentials</b>: svc_backup משתמש ב-DC01 ו-DC02 מאותה כתובת 192.168.1.51. שתי credentials שונות מאותו source בפרק זמן קצר = סביר ששתיהן תחת שליטת התוקף.</li><li><b>מסקנה</b>: שרשרת תקיפה מתחילה ב-192.168.1.50 (PC-ALICE compromised, גנבת credentials של alice.admin), lateral למספר PCs, reached SRV-FILES, שם pivot ל-192.168.1.51, הרמת credentials ל-svc_backup, פנייה ל-DCs.</li><li><b>פעולה מיידית</b>: לנתק את 192.168.1.50 ו-192.168.1.51, להפסיק את alice.admin ו-svc_backup, לאפס את כל ה-DA accounts, בדיקת DC compromise.</li></ol></div></details></div></section>
+<section class="slide" data-idx="22" data-layer="10" id="s22"><div class="layer-context"><span class="layer-name">Troubleshooting</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>&#x27;השרת לא מגיב&#x27; - מתודולוגיה</h2><span class="en-name">The &#x27;server not responding&#x27; decision tree</span></div><div class="box ml"><div class="box-title">🌐 סדר בדיקה שיטתי</div><div><p>כשמתלוננים 'שרת X לא מגיב', אל תעשה 20 בדיקות אקראיות. עקב בסדר הזה:</p><ol><li><b>Layer 1 (physical)</b>: האם השרת פועל? (ping ל-localhost שלו, ipmi/iLO status)</li><li><b>Layer 2 (link)</b>: האם יש קישור? (switch port status, cable, LED)</li><li><b>Layer 3 (IP)</b>: ping מה-server של עצמו ל-gateway. ping מהלקוח ל-server.</li><li><b>Layer 4 (port)</b>: telnet / nc / Test-NetConnection לפורט הספציפי. אם טוב - השירות חי אבל האפליקציה בעייתית.</li><li><b>Layer 7 (application)</b>: בדוק לוג האפליקציה, service status, dependency services.</li></ol><p><b>Rule</b>: כל קפיצה מעלה שכבה עולה 10x זמן בדיקה. אל תקפוץ ל-Layer 7 בלי לאמת שה-Layer 3 עובד - חבל על 30 דקות של debugging.</p></div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>לקוח לא יכול לגלוש ל-www.company.com (האתר הפנימי). ping לאתר נכשל. ping ל-IP של ה-server מצליח. מה הבעיה?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> DNS</div><div style="margin:4px 0;"><b>ב.</b> Firewall</div><div style="margin:4px 0;"><b>ג.</b> Web server down</div><div style="margin:4px 0;"><b>ד.</b> VLAN</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: א</b></p><p style="margin:4px 0;"><b>✅ א:</b> ping ל-hostname נכשל אבל ל-IP מצליח = resolver לא מצליח לתרגם. בדיקה: nslookup www.company.com. אפשרויות: DNS server במחשב שגוי, record מוחק/שגוי, cache corrupted.</p><p style="margin:4px 0;"><b>❌ ב:</b> אם firewall היה בעיה, גם ping ל-IP היה נכשל.</p><p style="margin:4px 0;"><b>❌ ג:</b> ה-IP עונה. השירות אפילו לא נבדק.</p><p style="margin:4px 0;"><b>❌ ד:</b> אם VLAN היה בעיה, שום דבר לא היה עובד.</p></div></details></div></section>
+<section class="slide" data-idx="23" data-layer="11" id="s23"><div class="layer-context"><span class="layer-name">סימולציה: מבחן ברמת Beginner</span> · ערך 1 מתוך 1</div><div class="entry-head"><h2>מבחן קצר - 5 שאלות</h2><span class="en-name">Beginner simulation</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div><b>הוראות</b>: 5 שאלות, 10 דקות. כסה את הפתרון עד שסיימת. אתה יכול לחזור אחורה.</div></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>מהו ה-default port של HTTPS?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> 80</div><div style="margin:4px 0;"><b>ב.</b> 443</div><div style="margin:4px 0;"><b>ג.</b> 8080</div><div style="margin:4px 0;"><b>ד.</b> 8443</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> 80 = HTTP רגיל.</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. HTTPS = HTTP over TLS, פורט 443.</p><p style="margin:4px 0;"><b>❌ ג:</b> 8080 = alternate HTTP (dev).</p><p style="margin:4px 0;"><b>❌ ד:</b> 8443 = alternate HTTPS (dev).</p></div></details></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>DHCP משתמש באיזה פרוטוקול transport?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> TCP</div><div style="margin:4px 0;"><b>ב.</b> UDP</div><div style="margin:4px 0;"><b>ג.</b> ICMP</div><div style="margin:4px 0;"><b>ד.</b> ARP</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> DHCP משתמש ב-UDP (לא דורש reliability, broadcast בסיסי).</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. DHCP = UDP/67 (server) ו-UDP/68 (client).</p><p style="margin:4px 0;"><b>❌ ג:</b> ICMP לא רלוונטי.</p><p style="margin:4px 0;"><b>❌ ד:</b> ARP ו-DHCP שונים.</p></div></details></div><div class="box ex"><div class="box-title">✏️ שאלת אמריקאי</div><div><b>מה המטרה של NAT?</b></div><div style="margin-top:6px;"><div style="margin:4px 0;"><b>א.</b> להצפין תעבורה</div><div style="margin:4px 0;"><b>ב.</b> לאפשר כמה מכשירים לחלוק IP ציבורי אחד</div><div style="margin:4px 0;"><b>ג.</b> להחליף DNS</div><div style="margin:4px 0;"><b>ד.</b> לזרז תעבורה</div></div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון והסברים</summary><div style="margin-top:6px;"><p><b>תשובה נכונה: ב</b></p><p style="margin:4px 0;"><b>❌ א:</b> NAT לא הצפנה.</p><p style="margin:4px 0;"><b>✅ ב:</b> נכון. NAT ממפה IPs פרטיים (10.x, 192.168.x, 172.16.x) ל-IP ציבורי אחד. פתרון בעיית IPv4 exhaustion.</p><p style="margin:4px 0;"><b>❌ ג:</b> לא קשור.</p><p style="margin:4px 0;"><b>❌ ד:</b> NAT בפועל מוסיף מעט latency.</p></div></details></div></section>
+<section class="slide" data-idx="24" data-layer="12" id="s24"><div class="layer-context"><span class="layer-name">הכנה לראיונות - שאלות ותשובות מוצלחות</span> · ערך 1 מתוך 2</div><div class="entry-head"><h2>שאלות טכניות נפוצות</h2><span class="en-name">Common technical questions</span></div><div class="box brief"><div class="box-title">💡 בקצרה</div><div>השאלות כאן חוזרות ב-70% מהראיונות ל-Network/Security roles. למד את התשובה <b>בגישה שלך</b>, לא בעל פה. המראיין מזהה שינון מיידית.</div></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">שאלה: 'ספר לי מה קורה כשאתה פותח google.com בדפדפן'</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>זו שאלת סולם קלאסית. תשובה טובה מסתובבת שכבות:</p><ol><li><b>DNS</b>: הדפדפן בודק cache (local, OS, resolver). אם לא - שולח UDP/53 ל-resolver (ISP DNS או 1.1.1.1). ה-resolver שואל root → TLD (.com) → authoritative (google.com nameserver).</li><li><b>TCP handshake</b>: אל ה-IP שחזר, פותח TCP connection לפורט 443. SYN → SYN-ACK → ACK.</li><li><b>TLS handshake</b>: ClientHello → ServerHello + Certificate → key exchange → Finished. התעלם מהפרטים אלא אם שאלו - תגיד 'TLS 1.3 יעשה 1 round-trip'.</li><li><b>HTTP request</b>: GET / HTTP/2 Host: google.com → response.</li><li><b>Rendering</b>: הדפדפן מפרסר HTML, מבקש assets (CSS, JS, images), מריץ JS, מצייר.</li></ol><p><b>Pro tip</b>: המראיין לא רוצה שתזכיר הכל. תעצור אחרי DNS ותשאל 'תרצה שאני אעמיק באיזה שלב מסוים?'. זה מראה שאתה מבין שהתשובה לא ליניארית.</p></div></details></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">שאלה: 'מה ההבדל בין IDS ל-IPS?'</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p>תשובה מצוינת:</p><p>IDS (Intrusion Detection System) <b>מזהה</b> תעבורה חשודה ו<b>מתריע</b> אבל לא חוסם. הוא בד״כ ב-span port או TAP, פאסיבי לחלוטין. יתרון: אין false positive שיחסום שירות לגיטימי. חסרון: תגובה מאוחרת.</p><p>IPS (Intrusion Prevention System) <b>חוסם</b> באופן אוטומטי. הוא inline - התעבורה עוברת דרכו, הוא יכול להחליט אם להמשיך או לחסום. יתרון: תגובה מיידית. חסרון: false positive חוסם שירות לגיטימי, וגם הוא single point of failure.</p><p><b>בחירה</b>: בסביבת production רגישה שבה downtime יקר - IDS + SOC אנושי. בסביבה שיש שימוש בתבניות ידועות ו-FP נמוך - IPS. רוב הארגונים משתמשים ב-IDS לסביבת production ו-IPS ב-perimeter.</p><p><b>הקשר Modern</b>: EDR (Endpoint Detection Response) ו-XDR לקחו הרבה מהתפקיד של network IDS/IPS - הם רואים מה שהרשת לא רואה (תוכן של תעבורה מוצפנת שה-TLS encrypts).</p></div></details></div></section>
+<section class="slide" data-idx="25" data-layer="12" id="s25"><div class="layer-context"><span class="layer-name">הכנה לראיונות - שאלות ותשובות מוצלחות</span> · ערך 2 מתוך 2</div><div class="entry-head"><h2>שאלות התנהגות מרכזיות</h2><span class="en-name">Behavioral questions</span></div><div class="box ana1"><div class="box-title">✏️ תרגיל ניתוח</div><div class="exercise-q">שאלה: 'ספר לי על פעם שעבדת על בעיה שלא הצלחת לפתור. מה עשית?'</div><details style="margin-top:8px;"><summary style="cursor:pointer;color:var(--accent);font-weight:600;">📖 פתרון מומלץ</summary><div class="exercise-s" style="margin-top:8px;"><p><b>מבנה STAR</b>:</p><ul><li><b>Situation</b>: 'במהלך לימודי הייתי צריך לפתור bug ב-script של ingest של PCAP'</li><li><b>Task</b>: 'הקוד היה אמור לתמוך בגרסאות שונות של tshark, אבל נפל על אובונטו 24.04'</li><li><b>Action</b>: 'ניסיתי לאבחן ישירות - ראיתי CalledProcessError ללא פירוט. הוספתי stderr logging, גיליתי שהשדה tls.handshake.ja4 לא מוכר בגרסה החדשה. כתבתי פונקציה שmprobe את tshark אם הוא תומך בשדה, ומסננת מה שלא.'</li><li><b>Result</b>: 'ה-CI התחיל לעבור על ubuntu-latest, הפתרון היה generic ומכסה שדות עתידיים גם הם.'</li></ul><p><b>לקח</b>: אם לא סיימת, אל תסתיר. 'התחלתי X, הצלחתי ב-60%, מה שהחסיר למדתי מזה שהכיוון היה לא נכון. בפעם הבאה הייתי מתחיל ב-Y'. מראיינים מעריכים שקיפות יותר מהצלחה מדומה.</p></div></details></div></section>
+</main>
+<footer class="bottomnav">
+<button aria-label="קודם" class="nav-arrow" id="prevBtn">
+<span>הקודם</span><span>→</span>
+</button>
+<div class="dots"><button class="dot" data-layer="0" data-target="0" title="מתודולוגיה: חקירה מודיעינית של רשת">1</button><button class="dot" data-layer="1" data-target="4" title="יסודות רשתות - מבחן אמריקאי מהיר">2</button><button class="dot" data-layer="2" data-target="6" title="מיפוי טופולוגיה וארכיטקטורה">3</button><button class="dot" data-layer="3" data-target="8" title="תרגיל מרכזי - מיפוי ארגון שלם (4-5 שעות)">4</button><button class="dot" data-layer="4" data-target="11" title="ניתוח תעבורה עם Wireshark">5</button><button class="dot" data-layer="5" data-target="14" title="זיהוי רכיבים ברשת">6</button><button class="dot" data-layer="6" data-target="16" title="זהויות, הרשאות ו-AD">7</button><button class="dot" data-layer="7" data-target="19" title="וירטואליזציה (VMware, Hyper-V)">8</button><button class="dot" data-layer="8" data-target="20" title="אבטחת רשתות - חוקי firewall ומעבר ביניהם">9</button><button class="dot" data-layer="9" data-target="21" title="ניתוח איומים ונתיבי תקיפה">10</button><button class="dot" data-layer="10" data-target="22" title="Troubleshooting">11</button><button class="dot" data-layer="11" data-target="23" title="סימולציה: מבחן ברמת Beginner">12</button><button class="dot" data-layer="12" data-target="24" title="הכנה לראיונות - שאלות ותשובות מוצלחות">13</button></div>
+<button aria-label="הבא" class="nav-arrow" id="nextBtn">
+<span>←</span><span>הבא</span>
+</button>
+</footer>
+<script>
+(function() {
+  // JS_ENABLED_MARKER_v1
+  document.documentElement.classList.add('js-enabled');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const counterEl = document.getElementById('counter');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dots = Array.from(document.querySelectorAll('.dot'));
+  const drawerBtn = document.getElementById('drawerBtn');
+  const drawer = document.getElementById('drawer');
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  const drawerLinks = Array.from(document.querySelectorAll('a[data-idx]'));
+  const slidesArea = document.getElementById('slidesArea');
+
+  let currentIdx = 0;
+
+  // Map data-idx (legacy identifier, may differ from position in split guides)
+  // → position (0..total-1). Slide controller argument is always position.
+  const dataIdxToPos = Object.create(null);
+  slides.forEach(function(s, pos){ dataIdxToPos[String(s.dataset.idx)] = pos; });
+  function posByDataIdx(x) {
+    var key = String(x);
+    if (key in dataIdxToPos) return dataIdxToPos[key];
+    var n = parseInt(x);
+    if (isNaN(n)) return 0;
+    return Math.max(0, Math.min(total - 1, n));
+  }
+  try { window.posByDataIdx = posByDataIdx; } catch(e){}
+
+  function showSlide(i) {
+    currentIdx = Math.max(0, Math.min(total - 1, i));
+    // Critical: this MUST succeed or content stays hidden. No try/catch around it.
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === currentIdx));
+    // Defensive: each side-effect wrapped, so a single iOS-WebKit hiccup
+    // (e.g. history.replaceState SecurityError on file://) cannot kill rendering.
+    try { if (counterEl) counterEl.textContent = (currentIdx + 1) + ' / ' + total; } catch(e){}
+    try { if (prevBtn) prevBtn.disabled = currentIdx === 0; } catch(e){}
+    try { if (nextBtn) nextBtn.disabled = currentIdx === total - 1; } catch(e){}
+    try {
+      const curLayer = parseInt(slides[currentIdx].dataset.layer || '0');
+      dots.forEach(d => {
+        const layerIdx = parseInt(d.dataset.layer);
+        d.classList.toggle('current', layerIdx === curLayer);
+        d.classList.toggle('passed', layerIdx < curLayer);
+      });
+      const curDot = dots.find(d => d.classList.contains('current'));
+      if (curDot && typeof curDot.scrollIntoView === 'function') {
+        curDot.scrollIntoView({inline: 'center', block: 'nearest'});
+      }
+    } catch(e){}
+    try {
+      const curDataIdx = slides[currentIdx] ? parseInt(slides[currentIdx].dataset.idx) : currentIdx;
+      drawerLinks.forEach(a => a.classList.toggle('active', parseInt(a.dataset.idx) === curDataIdx));
+    } catch(e){}
+    try { if (slidesArea) slidesArea.scrollTop = 0; } catch(e){}
+    try {
+      const curDataIdx = slides[currentIdx] ? parseInt(slides[currentIdx].dataset.idx) : currentIdx;
+      const activeLink = drawerLinks.find(a => parseInt(a.dataset.idx) === curDataIdx);
+      if (activeLink) {
+        const d = activeLink.closest('details');
+        if (d && !d.open) d.open = true;
+      }
+    } catch(e){}
+    // history.replaceState throws SecurityError on iOS Quick Look with file:// URLs.
+    try { history.replaceState(null, '', '#s' + (slides[currentIdx] && slides[currentIdx].dataset.idx || currentIdx)); } catch(e){}
+  }
+
+  function nextSlide() { showSlide(currentIdx + 1); }
+  function prevSlide() { showSlide(currentIdx - 1); }
+  function goTo(idx) { showSlide(idx); }
+
+  // Drawer (close-only here; opening is handled by the second IIFE below)
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    document.body.classList.remove('drawer-open');
+    drawerBtn.classList.remove('active');
+  }
+
+  prevBtn.addEventListener('click', prevSlide);
+  nextBtn.addEventListener('click', nextSlide);
+
+  dots.forEach(d => d.addEventListener('click', () => {
+    const targetIdx = parseInt(d.dataset.target);
+    if (!isNaN(targetIdx)) goTo(posByDataIdx(targetIdx));
+  }));
+  drawerLinks.forEach(a => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const idx = parseInt(a.dataset.idx);
+    if (!isNaN(idx)) {
+      goTo(posByDataIdx(idx));
+      closeDrawer();
+    }
+  }));
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (drawer.classList.contains('open') && e.key === 'Escape') {
+      closeDrawer(); return;
+    }
+    // In RTL: ArrowLeft = "forward", ArrowRight = "back"
+    if (e.key === 'ArrowLeft' || e.key === 'PageDown' || e.key === ' ') {
+      if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault(); nextSlide();
+      }
+    } else if (e.key === 'ArrowRight' || e.key === 'PageUp') {
+      if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault(); prevSlide();
+      }
+    } else if (e.key === 'Home') {
+      e.preventDefault(); showSlide(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); showSlide(total - 1);
+    }
+  });
+
+  // Expose for search IIFE so it can sync the main slide controller
+  try { window.showSlide = showSlide; } catch(e){}
+
+  // Initial: parse hash (might throw on some restricted file:// contexts)
+  let initIdx = 0;
+  try {
+    if (location && location.hash && location.hash.indexOf('#s') === 0) {
+      const n = parseInt(location.hash.slice(2));
+      if (!isNaN(n)) initIdx = posByDataIdx(n);
+    }
+  } catch(e){}
+  showSlide(initIdx);
+})();
+
+// === Drawer toggle (hamburger opens AND closes; no X, no backdrop) ===
+(function(){
+  const drawerBtn = document.getElementById('drawerBtn');
+  const drawer = document.getElementById('drawer');
+  if (!drawerBtn || !drawer) return;
+  function toggle() {
+    const isOpen = drawer.classList.toggle('open');
+    document.body.classList.toggle('drawer-open', isOpen);
+    drawerBtn.classList.toggle('active', isOpen);
+  }
+  drawerBtn.addEventListener('click', toggle);
+  // Esc closes
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) toggle();
+  });
+})();
+
+
+// === Search across all slides with highlighting + navigation ===
+(function(){
+  const input  = document.getElementById('searchInput');
+  const cnt    = document.getElementById('searchCount');
+  const btnP   = document.getElementById('searchPrev');
+  const btnN   = document.getElementById('searchNext');
+  const btnC   = document.getElementById('searchClear');
+  if (!input) return;
+
+  let hits = [];   // [{slide:int, node:Text, idx:int, len:int}]
+  let curr = -1;
+  let timer = null;
+
+  function escapeRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function clearMarks(){
+    document.querySelectorAll('mark.search-hit').forEach(m => {
+      const p = m.parentNode;
+      p.replaceChild(document.createTextNode(m.textContent), m);
+      p.normalize();
+    });
+  }
+
+  function getSlides(){
+    return Array.from(document.querySelectorAll('section.slide'));
+  }
+
+  function getCurrentIdx(){
+    const slides = getSlides();
+    for (let i=0;i<slides.length;i++){
+      if (slides[i].classList.contains('active')) return i;
+    }
+    return 0;
+  }
+
+  function showSlide(i){
+    if (typeof window.showSlide === 'function') { window.showSlide(i); return; }
+    // Fallback: trigger toggle by hash
+    const slides = getSlides();
+    slides.forEach((s,j) => s.classList.toggle('active', j===i));
+  }
+
+  function walkText(root){
+    const out = [];
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => {
+        const p = n.parentNode;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        const tag = p.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'PRE') return NodeFilter.FILTER_REJECT;
+        if (p.closest('aside.drawer')) return NodeFilter.FILTER_REJECT;
+        if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let n;
+    while (n = w.nextNode()) out.push(n);
+    return out;
+  }
+
+  function search(q){
+    clearMarks();
+    hits = []; curr = -1;
+    if (!q || q.length < 2) { update(); return; }
+    const re = new RegExp(escapeRe(q), 'gi');
+    const slides = getSlides();
+    slides.forEach((slide, si) => {
+      const textNodes = walkText(slide);
+      textNodes.forEach(tn => {
+        const txt = tn.nodeValue;
+        let m;
+        const ranges = [];
+        while ((m = re.exec(txt)) !== null) {
+          ranges.push([m.index, m[0].length]);
+          if (m[0].length === 0) re.lastIndex++;
+        }
+        if (!ranges.length) return;
+        // Split and wrap
+        const frag = document.createDocumentFragment();
+        let pos = 0;
+        ranges.forEach(([idx, len]) => {
+          if (idx > pos) frag.appendChild(document.createTextNode(txt.slice(pos, idx)));
+          const mark = document.createElement('mark');
+          mark.className = 'search-hit';
+          mark.textContent = txt.slice(idx, idx+len);
+          frag.appendChild(mark);
+          hits.push({slide: si, mark});
+          pos = idx + len;
+        });
+        if (pos < txt.length) frag.appendChild(document.createTextNode(txt.slice(pos)));
+        tn.parentNode.replaceChild(frag, tn);
+      });
+    });
+    // Choose target slide: prefer a slide whose title matches the query,
+    // else keep the user on the current slide if it has hits, else the first hit.
+    const cur = getCurrentIdx();
+    const qLo = q.toLowerCase();
+    let titleSi = -1;
+    for (let si = 0; si < slides.length; si++) {
+      const h2 = slides[si].querySelector('.entry-head h2');
+      const en = slides[si].querySelector('.entry-head .en-name');
+      const t1 = h2 ? h2.textContent.toLowerCase() : '';
+      const t2 = en ? en.textContent.toLowerCase() : '';
+      if (t1.includes(qLo) || t2.includes(qLo)) { titleSi = si; break; }
+    }
+    const onCur   = hits.findIndex(h => h.slide === cur);
+    const onTitle = titleSi >= 0 ? hits.findIndex(h => h.slide === titleSi) : -1;
+    if (onTitle >= 0)      gotoHit(onTitle);
+    else if (onCur >= 0)   gotoHit(onCur);
+    else if (hits.length)  gotoHit(0);
+    else                   update();
+  }
+
+  function gotoHit(i){
+    if (!hits.length) return;
+    if (curr >= 0 && hits[curr]) hits[curr].mark.classList.remove('current');
+    curr = (i + hits.length) % hits.length;
+    const h = hits[curr];
+    h.mark.classList.add('current');
+    const cur = getCurrentIdx();
+    if (h.slide !== cur) {
+      showSlide(h.slide);
+      setTimeout(() => h.mark.scrollIntoView({block:'center', behavior:'smooth'}), 60);
+    } else {
+      h.mark.scrollIntoView({block:'center', behavior:'smooth'});
+    }
+    update();
+  }
+
+  function update(){
+    if (!hits.length) {
+      cnt.textContent = input.value && input.value.length >= 2 ? 'אין' : '';
+    } else {
+      cnt.textContent = (curr+1) + '/' + hits.length;
+    }
+    btnP.disabled = btnN.disabled = !hits.length;
+    btnC.disabled = !input.value;
+  }
+
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => search(input.value.trim()), 180);
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); gotoHit(curr + (e.shiftKey ? -1 : 1)); }
+    if (e.key === 'Escape') { input.value=''; search(''); input.blur(); }
+  });
+  btnP.addEventListener('click', () => gotoHit(curr - 1));
+  btnN.addEventListener('click', () => gotoHit(curr + 1));
+  btnC.addEventListener('click', () => { input.value=''; search(''); input.focus(); });
+  // Ctrl+F to focus
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+      e.preventDefault(); input.focus(); input.select();
+    }
+  });
+})();
+
+
+
+// === V2: Chapter dot long-press popup ===
+(function() {
+  const dotsAll = Array.from(document.querySelectorAll('.dot'));
+  if (!dotsAll.length) return;
+  
+  // Helper: given a slide idx, find the matching <details> chapter in the drawer.
+  function getChapterForSlideIdx(slideIdx) {
+    const link = document.querySelector('aside.drawer a[data-idx="' + slideIdx + '"]');
+    if (!link) return null;
+    const details = link.closest('details');
+    if (!details) return null;
+    const summaryEl = details.querySelector('summary');
+    let summaryText = summaryEl ? summaryEl.textContent.trim().replace(/^[\u25b6\u25bc\u25c0\u25c2\u25b8\u25c4\s]+/, '') : '';
+    if (!summaryText) summaryText = 'פרק';
+    const entries = Array.from(details.querySelectorAll('a[data-idx]')).map(a => ({
+      idx: parseInt(a.dataset.idx),
+      title: a.textContent.trim().replace(/\s+/g, ' ')
+    }));
+    return { title: summaryText, entries };
+  }
+  
+  let activePopup = null;
+  let outsideHandler = null;
+  
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  
+  function closePopup() {
+    if (activePopup) { activePopup.remove(); activePopup = null; }
+    if (outsideHandler) {
+      document.removeEventListener('pointerdown', outsideHandler, true);
+      outsideHandler = null;
+    }
+  }
+  
+  function showPopup(dot) {
+    closePopup();
+    const targetIdx = parseInt(dot.dataset.target);
+    const data = getChapterForSlideIdx(targetIdx);
+    if (!data || !data.entries.length) return;
+    
+    const slides = Array.from(document.querySelectorAll('section.slide'));
+    const currentIdx = slides.findIndex(s => s.classList.contains('active'));
+    
+    const popup = document.createElement('div');
+    popup.className = 'chapter-popup';
+    popup.innerHTML = 
+      '<div class="chapter-popup-header">' + escapeHTML(data.title) + 
+      '<span class="count">(' + data.entries.length + ')</span></div>' +
+      '<div class="chapter-popup-list"></div>' +
+      '<div class="chapter-popup-arrow"></div>';
+    
+    const list = popup.querySelector('.chapter-popup-list');
+    data.entries.forEach(entry => {
+      const btn = document.createElement('button');
+      btn.className = 'chapter-popup-entry';
+      if (entry.idx === currentIdx) btn.classList.add('current');
+      btn.textContent = entry.title;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (typeof window.showSlide === 'function') {
+          window.showSlide(typeof window.posByDataIdx === 'function' ? window.posByDataIdx(entry.idx) : entry.idx);
+        }
+        closePopup();
+      });
+      list.appendChild(btn);
+    });
+    
+    document.body.appendChild(popup);
+    activePopup = popup;
+    
+    const dotRect = dot.getBoundingClientRect();
+    const popupRect = popup.getBoundingClientRect();
+    let left = dotRect.left + dotRect.width/2 - popupRect.width/2;
+    left = Math.max(8, Math.min(window.innerWidth - popupRect.width - 8, left));
+    let top = dotRect.top - popupRect.height - 14;
+    let arrowPos = 'below';
+    if (top < 8) {
+      top = dotRect.bottom + 14;
+      arrowPos = 'above';
+    }
+    popup.style.left = left + 'px';
+    popup.style.top = top + 'px';
+    
+    const arrow = popup.querySelector('.chapter-popup-arrow');
+    arrow.classList.add(arrowPos);
+    const arrowLeft = (dotRect.left + dotRect.width/2) - left - 9;
+    arrow.style.left = Math.max(10, Math.min(popupRect.width - 28, arrowLeft)) + 'px';
+    
+    outsideHandler = (e) => {
+      if (!popup.contains(e.target)) closePopup();
+    };
+    setTimeout(() => {
+      document.addEventListener('pointerdown', outsideHandler, true);
+    }, 10);
+  }
+  
+  const LONG_PRESS_MS = 500;
+  dotsAll.forEach(dot => {
+    let timer = null;
+    let longPressed = false;
+    let startX = 0, startY = 0;
+    
+    const start = (e) => {
+      longPressed = false;
+      const pt = e.touches ? e.touches[0] : e;
+      startX = pt.clientX; startY = pt.clientY;
+      timer = setTimeout(() => {
+        longPressed = true;
+        showPopup(dot);
+        if (navigator.vibrate) { try { navigator.vibrate(30); } catch(e){} }
+      }, LONG_PRESS_MS);
+    };
+    const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+    const move = (e) => {
+      if (!timer) return;
+      const pt = e.touches ? e.touches[0] : e;
+      if (Math.abs(pt.clientX - startX) > 10 || Math.abs(pt.clientY - startY) > 10) cancel();
+    };
+    
+    dot.addEventListener('pointerdown', start);
+    dot.addEventListener('pointerup', cancel);
+    dot.addEventListener('pointercancel', cancel);
+    dot.addEventListener('pointermove', move);
+    dot.addEventListener('pointerleave', cancel);
+    
+    dot.addEventListener('click', (e) => {
+      if (longPressed) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        longPressed = false;
+      }
+    }, true);
+  });
+  
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && activePopup) closePopup();
+  });
+  
+  if (typeof window.showSlide === 'function') {
+    const orig = window.showSlide;
+    window.showSlide = function(i) {
+      closePopup();
+      return orig.apply(this, arguments);
+    };
+  }
+})();
+
+</script>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search);
+  var q = p.get('q');
+  if (!q) return;
+  function applyQuery(){
+    var input = document.getElementById('searchInput');
+    if (!input) { setTimeout(applyQuery, 80); return; }
+    input.value = q;
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    setTimeout(function(){ input.focus(); input.select(); }, 280);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyQuery);
+  } else {
+    applyQuery();
+  }
+})();
+</script>
+<div class="resume-toast" id="resumeToast" role="dialog" aria-live="polite">
+<span class="resume-label">המשך מהערך?</span>
+<button class="resume-yes" type="button">המשך</button>
+<button class="resume-no" type="button">התחל מהתחלה</button>
+</div>
+<script>
+// PHASE1_ENHANCEMENTS_v1
+(function() {
+  // Guide identifier (unique per HTML file)
+  const guideName = (location.pathname.split('/').pop() || 'guide')
+    .replace(/\.html?$/i, '')
+    .replace(/%20/g, ' ')
+    .replace(/[^a-z0-9]+/gi, '-')
+    .toLowerCase();
+  const K = {
+    lastSlide: 'ds23-' + guideName + '-lastSlide',
+    visited:   'ds23-' + guideName + '-visited',
+    theme:     'ds23-theme'
+  };
+
+  // ============================================================
+  // Feature: Dark mode
+  // ============================================================
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const btn = document.getElementById('themeBtn');
+    if (btn) {
+      btn.textContent = theme === 'dark' ? '☀' : '☾';
+      btn.title = theme === 'dark' ? 'מצב בהיר' : 'מצב כהה';
+    }
+  }
+  function initialTheme() {
+    try {
+      const stored = localStorage.getItem(K.theme);
+      if (stored === 'dark' || stored === 'light') return stored;
+    } catch(e){}
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+    } catch(e){}
+    return 'light';
+  }
+  applyTheme(initialTheme());
+  const themeBtn = document.getElementById('themeBtn');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem(K.theme, next); } catch(e){}
+    });
+  }
+
+  // ============================================================
+  // Feature: Progress tracking (visited slides + drawer marks)
+  // ============================================================
+  let visitedSet = new Set();
+  try {
+    const raw = localStorage.getItem(K.visited);
+    if (raw) visitedSet = new Set(JSON.parse(raw));
+  } catch(e){}
+
+  const drawerLinks = Array.from(document.querySelectorAll('aside.drawer a[data-idx]'));
+  const detailsEls = Array.from(document.querySelectorAll('aside.drawer details'));
+
+  function saveVisited() {
+    try { localStorage.setItem(K.visited, JSON.stringify([...visitedSet])); } catch(e){}
+  }
+
+  function updateProgressUI() {
+    drawerLinks.forEach(function(a) {
+      const idx = parseInt(a.dataset.idx);
+      a.classList.toggle('visited', visitedSet.has(idx));
+    });
+    detailsEls.forEach(function(d) {
+      const links = Array.from(d.querySelectorAll('a[data-idx]'));
+      const total = links.length;
+      if (total === 0) return;
+      const done = links.filter(function(a){ return visitedSet.has(parseInt(a.dataset.idx)); }).length;
+      const summary = d.querySelector('summary');
+      if (!summary) return;
+      let counter = summary.querySelector('.cat-progress');
+      if (!counter) {
+        counter = document.createElement('span');
+        counter.className = 'cat-progress';
+        summary.appendChild(counter);
+      }
+      counter.textContent = done + '/' + total;
+      counter.classList.toggle('done', done === total);
+    });
+  }
+
+  function markVisited(idx) {
+    if (isNaN(idx)) return;
+    if (visitedSet.has(idx)) return;
+    visitedSet.add(idx);
+    saveVisited();
+    updateProgressUI();
+  }
+
+  // Observe class changes on all .slide sections
+  const slideEls = Array.from(document.querySelectorAll('section.slide'));
+  const observer = new MutationObserver(function(mutations) {
+    for (let i = 0; i < mutations.length; i++) {
+      const t = mutations[i].target;
+      if (t.classList && t.classList.contains('active')) {
+        const idx = parseInt(t.dataset.idx);
+        if (!isNaN(idx)) {
+          try { localStorage.setItem(K.lastSlide, idx); } catch(e){}
+          markVisited(idx);
+        }
+      }
+    }
+  });
+  slideEls.forEach(function(s) {
+    observer.observe(s, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  // Fire once for whichever slide is currently active
+  const initialActive = document.querySelector('section.slide.active');
+  if (initialActive) {
+    const idx = parseInt(initialActive.dataset.idx);
+    if (!isNaN(idx)) {
+      try { localStorage.setItem(K.lastSlide, idx); } catch(e){}
+      markVisited(idx);
+    }
+  } else {
+    updateProgressUI();
+  }
+
+  // ============================================================
+  // Feature: Resume where you left off
+  // ============================================================
+  (function maybeShowResume() {
+    let stored = NaN;
+    try {
+      const raw = localStorage.getItem(K.lastSlide);
+      if (raw !== null) stored = parseInt(raw);
+    } catch(e){}
+    if (isNaN(stored)) return;
+
+    // Skip if URL points to a specific slide already
+    if (location.hash && location.hash.indexOf('#s') === 0) return;
+
+    const cur = document.querySelector('section.slide.active');
+    const curIdx = cur ? parseInt(cur.dataset.idx) : 0;
+    if (stored === curIdx) return;
+
+    const toast = document.getElementById('resumeToast');
+    if (!toast) return;
+    const label = toast.querySelector('.resume-label');
+    if (label) label.textContent = 'המשך מהערך ' + (stored + 1) + '?';
+    toast.classList.add('show');
+
+    const yesBtn = toast.querySelector('.resume-yes');
+    const noBtn  = toast.querySelector('.resume-no');
+    if (yesBtn) yesBtn.onclick = function() {
+      if (typeof window.showSlide === 'function') {
+        window.showSlide(typeof window.posByDataIdx === 'function' ? window.posByDataIdx(stored) : stored);
+      }
+      toast.classList.remove('show');
+    };
+    if (noBtn) noBtn.onclick = function() {
+      toast.classList.remove('show');
+    };
+    // Auto-hide after 12s
+    setTimeout(function(){ toast.classList.remove('show'); }, 12000);
+  })();
+})();
+</script>
+<div id="searchPanel" class="search-panel" role="listbox" aria-label="תוצאות חיפוש"></div>
+<script>
+// PHASE2_ENHANCEMENTS_v1
+(function() {
+  const input = document.getElementById('searchInput');
+  const panel = document.getElementById('searchPanel');
+  if (!input || !panel) return;
+
+  const RE_ESCAPE = /[.*+?^${}()|[\]\\]/g;
+  function escRe(s) { return s.replace(RE_ESCAPE, '\\$&'); }
+
+  function highlight(text, q) {
+    if (!q || !text) return text || '';
+    const re = new RegExp('(' + escRe(q) + ')', 'gi');
+    return text.replace(re, '<mark>$1</mark>');
+  }
+
+  function contextSnippet(text, q, span) {
+    span = span || 45;
+    if (!text) return '';
+    const lower = text.toLowerCase();
+    const qLower = q.toLowerCase();
+    const idx = lower.indexOf(qLower);
+    if (idx === -1) {
+      return text.length > span * 2 ? text.slice(0, span * 2) + '…' : text;
+    }
+    const start = Math.max(0, idx - span);
+    const end = Math.min(text.length, idx + q.length + span);
+    const prefix = start > 0 ? '…' : '';
+    const suffix = end < text.length ? '…' : '';
+    return prefix + text.slice(start, end).trim() + suffix;
+  }
+
+  function scoreSlide(slide, q) {
+    const qLower = q.toLowerCase();
+    let score = 0;
+    let bestSnippet = '';
+    let bestWhere = '';
+
+    const h2 = slide.querySelector('.entry-head h2');
+    if (h2 && h2.textContent.toLowerCase().includes(qLower)) {
+      score += 100;
+      if (!bestSnippet) { bestSnippet = h2.textContent; bestWhere = 'title'; }
+    }
+
+    const en = slide.querySelector('.entry-head .en-name');
+    if (en && en.textContent.toLowerCase().includes(qLower)) {
+      score += 80;
+      if (!bestSnippet) { bestSnippet = en.textContent; bestWhere = 'en'; }
+    }
+
+    const cat = slide.querySelector('.layer-name');
+    if (cat && cat.textContent.toLowerCase().includes(qLower)) {
+      score += 40;
+      if (!bestSnippet) { bestSnippet = cat.textContent; bestWhere = 'category'; }
+    }
+
+    const briefBoxes = slide.querySelectorAll('.box.brief > div:not(.box-title)');
+    for (let i = 0; i < briefBoxes.length; i++) {
+      const t = briefBoxes[i].textContent;
+      if (t.toLowerCase().includes(qLower)) {
+        score += 10;
+        if (!bestSnippet || bestWhere === 'category') {
+          bestSnippet = t;
+          bestWhere = 'brief';
+        }
+        break;
+      }
+    }
+
+    if (score === 0) {
+      const full = slide.textContent;
+      if (full.toLowerCase().includes(qLower)) {
+        score += 1;
+        bestSnippet = full;
+        bestWhere = 'other';
+      }
+    } else {
+      const full = slide.textContent;
+      if (full.toLowerCase().includes(qLower)) {
+        score += 1;
+        if (!bestSnippet) bestSnippet = full;
+      }
+    }
+
+    return { score, snippet: bestSnippet, where: bestWhere };
+  }
+
+  function renderResult(r, q) {
+    const isPrimary = r.score >= 80;
+    const badge = isPrimary ? 'ראשי' : 'הזכרה';
+    const badgeClass = isPrimary ? 'primary' : 'secondary';
+    const titleClass = isPrimary ? 'search-result-title primary' : 'search-result-title';
+    const snippet = contextSnippet(r.snippet, q, 45);
+    return (
+      '<div class="search-result" data-idx="' + r.idx + '" role="option" tabindex="-1">' +
+        '<div class="' + titleClass + '">' +
+          '<span class="search-result-badge ' + badgeClass + '">' + badge + '</span>' +
+          highlight(r.title, q) +
+        '</div>' +
+        (r.en ? '<div class="search-result-en">' + highlight(r.en, q) + '</div>' : '') +
+        '<div class="search-result-category">' + r.category + '</div>' +
+        '<div class="search-result-snippet">' + highlight(snippet, q) + '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderPanel(q) {
+    if (!q || q.length < 2) {
+      panel.classList.remove('show');
+      panel.innerHTML = '';
+      return;
+    }
+
+    const slides = Array.from(document.querySelectorAll('section.slide'));
+    const results = [];
+
+    for (let i = 0; i < slides.length; i++) {
+      const slide = slides[i];
+      const { score, snippet, where } = scoreSlide(slide, q);
+      if (score === 0) continue;
+
+      const idx = parseInt(slide.dataset.idx);
+      const h2 = slide.querySelector('.entry-head h2');
+      const en = slide.querySelector('.entry-head .en-name');
+      const cat = slide.querySelector('.layer-name');
+
+      results.push({
+        idx,
+        score,
+        title: h2 ? h2.textContent.trim() : '(ללא כותרת)',
+        en: en ? en.textContent.trim() : '',
+        category: cat ? cat.textContent.trim() : '',
+        snippet: snippet || '',
+        where,
+      });
+    }
+
+    results.sort(function(a, b) { return b.score - a.score; });
+
+    if (results.length === 0) {
+      panel.innerHTML = '<div class="search-panel-empty">אין תוצאות עבור "' + q + '"</div>';
+      panel.classList.add('show');
+      return;
+    }
+
+    const primary = results.filter(function(r) { return r.score >= 80; });
+    const secondary = results.filter(function(r) { return r.score < 80; });
+
+    const parts = [];
+    parts.push(
+      '<div class="search-panel-header">' +
+        results.length + ' תוצאות · ' + primary.length + ' ראשיות · ' + secondary.length + ' הזכרות' +
+      '</div>'
+    );
+
+    if (primary.length > 0) {
+      parts.push('<div class="search-panel-section-title">ערכים ראשיים</div>');
+      for (let i = 0; i < primary.length; i++) parts.push(renderResult(primary[i], q));
+    }
+
+    const MAX_SECONDARY = 20;
+    if (secondary.length > 0) {
+      parts.push('<div class="search-panel-section-title">הזכרות בערכים אחרים</div>');
+      const shown = Math.min(secondary.length, MAX_SECONDARY);
+      for (let i = 0; i < shown; i++) parts.push(renderResult(secondary[i], q));
+      if (secondary.length > MAX_SECONDARY) {
+        parts.push('<div class="search-panel-more">+' + (secondary.length - MAX_SECONDARY) + ' נוספים</div>');
+      }
+    }
+
+    panel.innerHTML = parts.join('');
+    panel.classList.add('show');
+
+    const items = panel.querySelectorAll('.search-result');
+    items.forEach(function(el) {
+      el.addEventListener('click', function() {
+        const idx = parseInt(el.dataset.idx);
+        if (typeof window.showSlide === 'function') {
+          window.showSlide(typeof window.posByDataIdx === 'function' ? window.posByDataIdx(idx) : idx);
+        }
+        panel.classList.remove('show');
+        try { input.blur(); } catch (e) {}
+      });
+    });
+  }
+
+  let debounceTimer = null;
+  input.addEventListener('input', function() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function() {
+      renderPanel(input.value.trim());
+    }, 160);
+  });
+
+  input.addEventListener('focus', function() {
+    const q = input.value.trim();
+    if (q.length >= 2) renderPanel(q);
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!panel.contains(e.target) && e.target !== input) {
+      panel.classList.remove('show');
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && panel.classList.contains('show')) {
+      panel.classList.remove('show');
+    }
+    if (e.key === 'Enter' && document.activeElement === input) {
+      const first = panel.querySelector('.search-result');
+      if (first) {
+        e.preventDefault();
+        first.click();
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
