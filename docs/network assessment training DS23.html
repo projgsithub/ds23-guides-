@@ -970,6 +970,259 @@ html.js-enabled footer.bottomnav { display: flex !important; }
 .box-title { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 14px; letter-spacing: 0.3px; }
 .exercise-q p { margin: 6px 0; }
 .exercise-s p, .exercise-s li { line-height: 1.7; }
+
+/* ============================================================
+   UNIFIED NEUTRAL PALETTE OVERRIDE
+   Same card format for every content block.
+   Colors only on: box-title (accent), MC status (4px left bar).
+   ============================================================ */
+
+/* Light theme: single surface for every box variant */
+.box, .box.brief, .box.ana1, .box.ana2, .box.ml, .box.ex, .box.viz {
+  background: #FFFFFF !important;
+  color: #1F2937 !important;
+  border: 1px solid #E5E7EB !important;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 10px 0;
+  line-height: 1.7;
+}
+
+/* Dark theme: single dark surface for every box variant */
+[data-theme="dark"] .box,
+[data-theme="dark"] .box.brief,
+[data-theme="dark"] .box.ana1,
+[data-theme="dark"] .box.ana2,
+[data-theme="dark"] .box.ml,
+[data-theme="dark"] .box.ex,
+[data-theme="dark"] .box.viz {
+  background: #151A22 !important;
+  color: #E8ECF1 !important;
+  border-color: #2A3240 !important;
+}
+
+/* Guarantee readable children (fixes faded text on phone) */
+.box, .box *, .mc-block, .mc-block *,
+.box p, .box li, .box span, .box b, .box strong, .box em, .box small {
+  opacity: 1 !important;
+}
+.box p, .box li, .box div, .box td, .box span { color: inherit; }
+[data-theme="dark"] .box p,
+[data-theme="dark"] .box li,
+[data-theme="dark"] .box div,
+[data-theme="dark"] .box td,
+[data-theme="dark"] .box span { color: #E8ECF1 !important; }
+
+/* Box title stays as the sole color accent */
+.box-title {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #E5E7EB;
+}
+[data-theme="dark"] .box-title {
+  color: #93C5FD;
+  border-bottom-color: #2A3240;
+}
+
+/* Nested boxes (box inside box) keep same look, slightly recessed */
+.box .box {
+  background: #F9FAFB !important;
+  border: 1px solid #E5E7EB !important;
+  margin: 10px 0;
+}
+[data-theme="dark"] .box .box {
+  background: #0F131A !important;
+  border-color: #2A3240 !important;
+}
+
+/* MC block: same neutral surface */
+.mc-block { padding: 16px; }
+.mc-q {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+  color: inherit;
+}
+
+.mc-opt {
+  background: #FFFFFF !important;
+  color: #1F2937 !important;
+  border: 1px solid #E5E7EB !important;
+  border-radius: 8px;
+  padding: 12px 14px;
+  text-align: right;
+  font-size: 14px;
+  line-height: 1.55;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+[data-theme="dark"] .mc-opt {
+  background: #1A2030 !important;
+  color: #E8ECF1 !important;
+  border-color: #2A3240 !important;
+}
+.mc-opt:hover:not(:disabled) {
+  border-color: #3B82F6 !important;
+}
+[data-theme="dark"] .mc-opt:hover:not(:disabled) {
+  border-color: #60A5FA !important;
+  background: #202839 !important;
+}
+.mc-opt:disabled { cursor: default; opacity: 1; }
+
+/* Status: only a 4px right-border (RTL) distinguishes correct/wrong */
+.mc-opt.mc-correct {
+  background: #FFFFFF !important;
+  color: #1F2937 !important;
+  border: 1px solid #E5E7EB !important;
+  border-right: 4px solid #16A34A !important;
+  font-weight: 600;
+}
+[data-theme="dark"] .mc-opt.mc-correct {
+  background: #1A2030 !important;
+  color: #E8ECF1 !important;
+  border-color: #2A3240 !important;
+  border-right-color: #22C55E !important;
+}
+.mc-opt.mc-wrong {
+  background: #FFFFFF !important;
+  color: #1F2937 !important;
+  border: 1px solid #E5E7EB !important;
+  border-right: 4px solid #DC2626 !important;
+  font-weight: 600;
+}
+[data-theme="dark"] .mc-opt.mc-wrong {
+  background: #1A2030 !important;
+  color: #E8ECF1 !important;
+  border-color: #2A3240 !important;
+  border-right-color: #EF4444 !important;
+}
+.mc-opt.mc-dim { opacity: 0.5 !important; }
+
+/* MC explanations: neutral surface, matching 4px right-border */
+.mc-explain {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #E5E7EB;
+  font-size: 13.5px;
+}
+[data-theme="dark"] .mc-explain { border-top-color: #2A3240; }
+.mc-exp {
+  background: #F9FAFB !important;
+  color: #1F2937 !important;
+  border: 1px solid #E5E7EB !important;
+  padding: 10px 12px;
+  margin: 6px 0;
+  border-radius: 6px;
+  line-height: 1.65;
+}
+[data-theme="dark"] .mc-exp {
+  background: #0F131A !important;
+  color: #E8ECF1 !important;
+  border-color: #2A3240 !important;
+}
+.mc-exp-correct { border-right: 4px solid #16A34A !important; }
+.mc-exp-wrong   { border-right: 4px solid #DC2626 !important; }
+[data-theme="dark"] .mc-exp-correct { border-right-color: #22C55E !important; }
+[data-theme="dark"] .mc-exp-wrong   { border-right-color: #EF4444 !important; }
+
+/* Tables: neutral in both themes */
+.data-tbl, .box table {
+  background: transparent !important;
+  color: inherit;
+  border: 1px solid #E5E7EB;
+  width: 100%;
+}
+.data-tbl th, .box table th {
+  background: #F3F4F6 !important;
+  color: #1F2937 !important;
+  font-weight: 700;
+  border: 1px solid #E5E7EB !important;
+}
+.data-tbl td, .box table td {
+  color: inherit;
+  border: 1px solid #E5E7EB !important;
+}
+[data-theme="dark"] .data-tbl,
+[data-theme="dark"] .box table {
+  border-color: #2A3240 !important;
+}
+[data-theme="dark"] .data-tbl th,
+[data-theme="dark"] .box table th {
+  background: #0F131A !important;
+  color: #93C5FD !important;
+  border-color: #2A3240 !important;
+}
+[data-theme="dark"] .data-tbl td,
+[data-theme="dark"] .box table td {
+  color: #E8ECF1 !important;
+  border-color: #2A3240 !important;
+}
+
+/* Inline code inside boxes */
+.box code:not(.code) {
+  background: #F3F4F6;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: Consolas, Menlo, monospace;
+  font-size: 0.92em;
+  color: #0F172A;
+}
+[data-theme="dark"] .box code:not(.code) {
+  background: #0A0D12;
+  color: #93C5FD;
+}
+
+/* Details / accordion (for exercise solutions): uniform too */
+.box details, details {
+  background: transparent;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+.box details summary, details summary {
+  color: inherit;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 2px 0;
+}
+[data-theme="dark"] .box details,
+[data-theme="dark"] details {
+  border-color: #2A3240;
+}
+
+/* Slide titles and subtitles (keeps hierarchy readable) */
+.slide h2, .slide h3, .slide h4 {
+  color: var(--fg);
+  margin-top: 10px;
+  line-height: 1.4;
+}
+[data-theme="dark"] .slide h2,
+[data-theme="dark"] .slide h3,
+[data-theme="dark"] .slide h4 {
+  color: #F3F4F6;
+}
+.slide .layer-context {
+  color: #6B7280;
+  font-size: 13px;
+}
+[data-theme="dark"] .slide .layer-context {
+  color: #94A3B8;
+}
+
+/* Page background in dark mode: pure clean neutral */
+[data-theme="dark"] body,
+[data-theme="dark"] .slides-area,
+[data-theme="dark"] main.slides-area {
+  background: #0B0E13 !important;
+  color: #E8ECF1 !important;
+}
 </style>
 <script>
 (function(){
