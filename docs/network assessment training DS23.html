@@ -384,22 +384,35 @@ mark.search-hit.current { background: #f97316; color: white; }
   .meta-table tr td { padding: 6px 8px; }
   .meta-table tr td.k { width: 38%; font-size: 11px; }
 
-  /* Data tables on mobile: force wrapping + allow horizontal scroll if still too wide */
+  /* Data tables on mobile: scroll horizontally, do NOT break words mid-word */
   .data-tbl, .box table {
-    font-size: 11px !important;
-    table-layout: auto;
-    width: 100%;
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
     max-width: 100%;
+    width: 100%;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+  /* Inside the scrollable block, keep table layout and let it be as wide as needed */
+  .data-tbl > thead, .data-tbl > tbody,
+  .box table > thead, .box table > tbody {
+    display: table;
+    table-layout: auto;
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
   }
   .data-tbl th, .data-tbl td,
   .box table th, .box table td {
-    padding: 4px 6px !important;
-    word-break: break-word;
-    overflow-wrap: anywhere;
-    line-height: 1.35 !important;
+    padding: 5px 8px !important;
+    word-break: normal;
+    overflow-wrap: normal;
+    white-space: normal;
     min-width: 0;
   }
-  /* Wrapper for horizontally scrollable tables */
+  /* Also honor explicit overflow-x wrappers if present */
   .box > div[style*="overflow-x"],
   .slide > div[style*="overflow-x"] {
     max-width: 100%;
