@@ -384,6 +384,30 @@ mark.search-hit.current { background: #f97316; color: white; }
   .meta-table tr td { padding: 6px 8px; }
   .meta-table tr td.k { width: 38%; font-size: 11px; }
 
+  /* Data tables on mobile: force wrapping + allow horizontal scroll if still too wide */
+  .data-tbl, .box table {
+    font-size: 11px !important;
+    table-layout: auto;
+    width: 100%;
+    max-width: 100%;
+  }
+  .data-tbl th, .data-tbl td,
+  .box table th, .box table td {
+    padding: 4px 6px !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    line-height: 1.35 !important;
+    min-width: 0;
+  }
+  /* Wrapper for horizontally scrollable tables */
+  .box > div[style*="overflow-x"],
+  .slide > div[style*="overflow-x"] {
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
   /* --- Bottom navigation: bigger tap targets, slightly shorter footer --- */
   footer.bottomnav { height: 60px; padding: 0 8px; gap: 6px; }
   .nav-arrow {
